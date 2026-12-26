@@ -1,0 +1,12 @@
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+# Pinned so a new Ruff release cannot change what CI enforces.
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src", "conftest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

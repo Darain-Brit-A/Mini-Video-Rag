@@ -1,217 +1,244 @@
-"""Streamlit dashboard for the one-video Mini Video RAG demonstration."""
+"""Streamlit dashboard: ask a video a question and jump to the moment that answers it."""
 
 import html
 import os
+import re
 
 import streamlit as st
 from dotenv import load_dotenv
 
-from src.chunking import build_chunks, save_chunks
-from src.embeddings import EmbeddingModel
-from src.generation import generate_answer
-from src.retrieval import VectorStore
-from src.transcription import extract_audio, save_transcript, transcribe_audio
-from src.utils import CHUNK_DIR, TRANSCRIPT_DIR, VECTORSTORE_DIR, VIDEO_DIR, ensure_project_directories
+from src.embeddings import EmbeddingModel, Reranker
+from src.generation import DEFAULT_THRESHOLD, generate_answer
+from src.pipeline import VIDEO_SUFFIXES, delete_video, index_video, list_videos, open_video
+from src.utils import format_timestamp, to_srt
 
 load_dotenv()
-ensure_project_directories()
-
-st.set_page_config(page_title="Mini Video RAG", page_icon="◈", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="Mini Video RAG", page_icon="◈", layout="wide")
 
 st.markdown(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
-    :root { --ink: #17221f; --muted: #6c7771; --paper: #f4f6f1; --line: #dce3db; --lime: #c9f17c; --teal: #1c6b5e; --coral: #e8755f; }
-    .stApp { background: var(--paper); color: var(--ink); font-family: 'Manrope', sans-serif; }
-    [data-testid='stHeader'] { background: transparent; }
-    [data-testid='stSidebar'] { background: #17221f; border-right: 0; }
-    [data-testid='stSidebar'] * { color: #eaf1e8; }
-    .block-container { max-width: 1380px; padding: 2.4rem 3.2rem 4rem; }
-    h1, h2, h3, p, label { font-family: 'Manrope', sans-serif; }
-    h1 { letter-spacing: -1.8px; font-size: clamp(2.2rem, 4vw, 4.2rem); line-height: 1.02; margin: 0; }
-    h2 { letter-spacing: -0.8px; margin-top: 1.8rem; }
-    .eyebrow { color: var(--teal); font: 500 0.72rem 'DM Mono', monospace; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 0.8rem; }
-    .hero { display: flex; justify-content: space-between; gap: 2rem; align-items: end; padding-bottom: 2.3rem; border-bottom: 1px solid var(--line); }
-    .hero-copy { max-width: 720px; }
-    .hero-copy p { color: var(--muted); font-size: 1rem; max-width: 580px; margin: 1rem 0 0; }
-    .hero-mark { width: 116px; height: 116px; border-radius: 50%; background: var(--lime); display: grid; place-items: center; color: var(--ink); font-size: 3.6rem; transform: rotate(-8deg); box-shadow: 10px 10px 0 #dbe8c8; }
-    .metric-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem; margin: 1.5rem 0 2rem; }
-    .metric { border: 1px solid var(--line); background: rgba(255,255,255,.55); padding: 1.05rem 1.15rem; min-height: 92px; }
-    .metric-label { color: var(--muted); font: 500 .68rem 'DM Mono', monospace; text-transform: uppercase; letter-spacing: .8px; }
-    .metric-value { color: var(--ink); font-size: 1.6rem; font-weight: 800; margin-top: .55rem; }
-    .section-kicker { color: var(--teal); font: 500 .7rem 'DM Mono', monospace; letter-spacing: 1px; text-transform: uppercase; margin-bottom: .45rem; }
-    .panel { background: white; border: 1px solid var(--line); padding: 1.35rem; }
-    .panel-title { font-size: 1.1rem; font-weight: 800; margin-bottom: .25rem; }
-    .panel-note { color: var(--muted); font-size: .84rem; margin-bottom: 1rem; }
-    [data-testid='stSlider'] label, [data-testid='stSlider'] p { color: var(--ink) !important; }
-    [data-testid='stTextInput'] input { color: var(--ink) !important; background: #ffffff !important; }
-    [data-testid='stButton'] button { white-space: normal !important; line-height: 1.2 !important; }
-    .evidence { border: 1px solid var(--line); border-left: 4px solid var(--teal); background: white; padding: 1.1rem 1.25rem; margin: .75rem 0; }
-    .evidence-top { display: flex; justify-content: space-between; gap: 1rem; font: 500 .72rem 'DM Mono', monospace; color: var(--teal); }
-    .evidence-text { line-height: 1.65; margin-top: .75rem; }
-    .score-track { height: 5px; background: #e6ece4; margin-top: .7rem; }
-    .score-fill { height: 5px; background: var(--coral); }
-    .answer { background: var(--ink); color: #f4f6f1; padding: 1.5rem; font-size: 1.05rem; line-height: 1.7; border-left: 6px solid var(--lime); }
-    .source-line { color: var(--muted); font: .68rem 'DM Mono', monospace; margin-top: 1rem; }
-    .sidebar-title { color: var(--lime); font-size: 1.35rem; font-weight: 800; letter-spacing: -.6px; }
-    .sidebar-copy { color: #aab9ae; font-size: .82rem; line-height: 1.6; }
-    .step { display: flex; align-items: center; gap: .65rem; margin: .8rem 0; color: #aab9ae; font-size: .8rem; }
-    .step-dot { width: 22px; height: 22px; border: 1px solid #60766a; border-radius: 50%; display: grid; place-items: center; font: .65rem 'DM Mono', monospace; }
-    .step-active { color: var(--lime); } .step-active .step-dot { background: var(--lime); color: var(--ink); border-color: var(--lime); }
-    @media (max-width: 800px) { .block-container { padding: 1.5rem 1rem 3rem; } .hero-mark { display: none; } .metric-row { grid-template-columns: repeat(2, 1fr); } }
+    .stButton button[kind="tertiary"] p { text-align: left; }
+    .block-container { max-width: 1400px; padding-top: 3.2rem; }
+    .card { border: 1px solid #dce3db; border-left: 4px solid #1c6b5e; background: #fff;
+            padding: .9rem 1.1rem; margin-bottom: .4rem; line-height: 1.6; white-space: pre-wrap; }
+    .answer { background: #17221f; color: #f4f6f1; border-left-color: #c9f17c; font-size: 1.08rem; }
+    .refused { border-left-color: #e8755f; }
+    .meta { font-size: .76rem; color: #5d6963; font-family: monospace; }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-for key, default in {
-    "vector_store": None,
-    "transcript": [],
-    "chunks": [],
-    "evidence": [],
-    "answer": "",
-    "last_question": "",
-    "video_name": "",
-    "detected_language": "en",
-}.items():
-    if key not in st.session_state:
-        st.session_state[key] = default
 
-ready = st.session_state.vector_store is not None
+@st.cache_resource(show_spinner=False)
+def load_models() -> tuple[EmbeddingModel, Reranker]:
+    return EmbeddingModel(), Reranker()
 
+
+@st.cache_resource(show_spinner="Opening video…", max_entries=4)
+def load_video(video_id: str):
+    return open_video(video_id, *load_models())
+
+
+def card(text: str, style: str = "") -> None:
+    # Transcript and model output are untrusted, so they are shown as plain escaped text.
+    st.markdown(f'<div class="card {style}">{html.escape(text)}</div>', unsafe_allow_html=True)
+
+
+def seek(seconds: float) -> None:
+    st.session_state.seek = int(seconds)
+
+
+def clock(seconds: float) -> str:
+    """MM:SS, with hours only when the video is that long."""
+    return format_timestamp(seconds).removeprefix("00:")
+
+
+def escape_markdown(text: str) -> str:
+    return re.sub(r"([\\`*_{}\[\]()<>#+\-.!|~$:])", r"\\\1", text)
+
+
+def play_button(seconds: float, key: str, label: str = "") -> None:
+    st.button(f"▶ {label or clock(seconds)}", key=key, on_click=seek, args=(seconds,))
+
+
+def video_changed() -> None:
+    st.session_state.pop("seek", None)
+
+
+state = st.session_state
+state.setdefault("history", {})
+
+# ---------- sidebar: library, upload, settings ----------
 with st.sidebar:
-    st.markdown('<div class="sidebar-title">◈ Mini Video RAG</div>', unsafe_allow_html=True)
-    st.markdown('<p class="sidebar-copy">A focused workspace for asking precise questions inside one local video.</p>', unsafe_allow_html=True)
-    st.divider()
-    st.markdown('<div class="section-kicker" style="color:#c9f17c">Workflow</div>', unsafe_allow_html=True)
-    steps = [("01", "Upload source", bool(st.session_state.video_name)), ("02", "Build index", ready), ("03", "Ask question", bool(st.session_state.last_question))]
-    for number, label, complete in steps:
-        active_class = "step-active" if complete else ""
-        st.markdown(f'<div class="step {active_class}"><span class="step-dot">{number}</span>{label}</div>', unsafe_allow_html=True)
-    st.divider()
-    st.markdown('<div class="section-kicker" style="color:#c9f17c">Settings</div>', unsafe_allow_html=True)
-    similarity_threshold = st.slider(
-        "Similarity threshold",
-        min_value=0.10,
-        max_value=0.50,
-        value=0.30,
-        step=0.01,
-        help="Minimum cosine similarity required to accept retrieved evidence.",
+    st.title("◈ Mini Video RAG")
+    st.caption("Ask a video. See the evidence. Jump to the moment.")
+
+    uploaded = st.file_uploader("Add a video", type=[suffix.lstrip(".") for suffix in VIDEO_SUFFIXES])
+    whisper_models = ["tiny", "base", "small", "medium", "large-v3"]
+    configured = os.getenv("WHISPER_MODEL", "small")
+    if configured not in whisper_models:
+        whisper_models.append(configured)
+    whisper_model = st.selectbox(
+        "Transcription model",
+        whisper_models,
+        index=whisper_models.index(configured),
+        help="Larger models are more accurate and slower.",
     )
-    st.divider()
-    st.markdown('<div class="section-kicker" style="color:#c9f17c">System</div>', unsafe_allow_html=True)
-    st.markdown(f'<p class="sidebar-copy">Embedding model<br><strong>all-MiniLM-L6-v2</strong><br><br>Retriever<br><strong>FAISS · cosine similarity</strong></p>', unsafe_allow_html=True)
-
-st.markdown(
-    '<div class="hero"><div class="hero-copy"><div class="eyebrow">Research console / single video</div><h1>Ask the video.<br><em>See the evidence.</em></h1><p>Turn a 5–10 minute recording into a searchable, timestamped knowledge base. Every answer stays close to the retrieved transcript.</p></div><div class="hero-mark">◈</div></div>',
-    unsafe_allow_html=True,
-)
-
-if st.session_state.detected_language and st.session_state.detected_language.lower() != "en":
-    st.warning(
-        f"Detected language: {st.session_state.detected_language} — this app's embedding model is English-only, so retrieval quality will be poor."
-    )
-
-file_label = st.session_state.video_name or "No video loaded"
-video_status = "Indexed and ready" if ready else ("Video selected" if st.session_state.video_name else "Waiting for upload")
-
-st.markdown(
-    f'<div class="metric-row"><div class="metric"><div class="metric-label">Source</div><div class="metric-value" style="font-size:1.05rem;overflow-wrap:anywhere">{html.escape(file_label)}</div></div><div class="metric"><div class="metric-label">Status</div><div class="metric-value" style="font-size:1.05rem">{video_status}</div></div><div class="metric"><div class="metric-label">Chunks indexed</div><div class="metric-value">{len(st.session_state.chunks)}</div></div><div class="metric"><div class="metric-label">Top-k default</div><div class="metric-value">3</div></div></div>',
-    unsafe_allow_html=True,
-)
-
-left, right = st.columns([1.05, 1.5], gap="large")
-with left:
-    st.markdown('<div class="section-kicker">01 / Source</div><div class="panel-title">Load a video</div><div class="panel-note">One local file · MP4, MOV, MKV, AVI, WEBM</div>', unsafe_allow_html=True)
-    uploaded_file = st.file_uploader("Choose a video", type=["mp4", "mov", "mkv", "avi", "webm"], label_visibility="collapsed")
-    if uploaded_file:
-        st.session_state.video_name = uploaded_file.name
-        st.markdown(f'<div class="panel-note">Selected <strong>{html.escape(uploaded_file.name)}</strong></div>', unsafe_allow_html=True)
-        process_clicked = st.button("Build index  →", type="primary", use_container_width=True)
-        if process_clicked:
-            video_path = VIDEO_DIR / uploaded_file.name
-            audio_path = VIDEO_DIR / f"{video_path.stem}.wav"
-            transcript_path = TRANSCRIPT_DIR / f"{video_path.stem}.json"
-            chunks_path = CHUNK_DIR / f"{video_path.stem}.json"
-            index_path = VECTORSTORE_DIR / f"{video_path.stem}.faiss"
-            try:
-                with st.status("Building your video index...", expanded=True) as status:
-                    video_path.write_bytes(uploaded_file.getbuffer())
-                    st.write("Extracting audio with FFmpeg")
-                    extract_audio(video_path, audio_path)
-                    st.write("Transcribing speech with Whisper")
-                    transcript, detected_language = transcribe_audio(audio_path, os.getenv("WHISPER_MODEL", "small"))
-                    if not transcript:
-                        raise RuntimeError(
-                            "Whisper returned no speech segments. Try a clearer video. "
-                            "If the video has background music but no clear speech, VAD may be filtering it out."
-                        )
-                    if detected_language and detected_language.lower() != "en":
-                        st.warning(
-                            f"Detected language: {detected_language} — this app's embedding model is English-only, so retrieval quality will be poor."
-                        )
-                    save_transcript(transcript, transcript_path)
-                    st.write("Creating overlapping timestamped chunks")
-                    chunks = build_chunks(transcript)
-                    save_chunks(chunks, chunks_path)
-                    st.write("Embedding chunks and building FAISS index")
-                    store = VectorStore(EmbeddingModel())
-                    store.build(chunks)
-                    store.save(index_path, VECTORSTORE_DIR / f"{video_path.stem}.chunks.json")
-                    st.session_state.transcript = transcript
-                    st.session_state.detected_language = detected_language
-                    st.session_state.chunks = chunks
-                    st.session_state.vector_store = store
-                    st.session_state.evidence = []
-                    st.session_state.answer = ""
-                    status.update(label=f"Ready · {len(chunks)} chunks indexed", state="complete")
-                st.rerun()
-            except Exception as error:
-                st.error(f"Processing failed: {error}")
-    else:
-        st.markdown('<div class="panel-note" style="margin-top:1rem">Start by selecting a short video. The first run downloads the local AI models.</div>', unsafe_allow_html=True)
-
-with right:
-    st.markdown('<div class="section-kicker">02 / Query</div><div class="panel-title">Ask a grounded question</div><div class="panel-note">The answer model sees only the evidence retrieved below.</div>', unsafe_allow_html=True)
-    with st.form("question_form"):
-        question = st.text_input("Question", value=st.session_state.last_question, placeholder="What did the speaker explain about...?", disabled=not ready, label_visibility="collapsed")
-        query_col, action_col = st.columns([1, 1])
-        with query_col:
-            top_k = st.slider("Evidence chunks (top-k)", min_value=1, max_value=5, value=3, disabled=not ready)
-        with action_col:
-            st.markdown('<div style="height:28px"></div>', unsafe_allow_html=True)
-            ask_clicked = st.form_submit_button("Retrieve  →", type="primary", use_container_width=True, disabled=not ready)
-    if ask_clicked and question.strip():
-        st.session_state.evidence = st.session_state.vector_store.search(question.strip(), top_k)
-        st.session_state.answer = generate_answer(
-            question.strip(), st.session_state.evidence, threshold=similarity_threshold
-        )
-        st.session_state.last_question = question.strip()
-        st.rerun()
-
-if st.session_state.evidence:
-    st.markdown('<div class="section-kicker" style="margin-top:2.5rem">03 / Retrieved evidence</div><div class="panel-title">What the retriever found</div><div class="panel-note">Ranked by cosine similarity · higher scores indicate closer semantic meaning</div>', unsafe_allow_html=True)
-    evidence_left, evidence_right = st.columns([1.5, 1], gap="large")
-    with evidence_left:
-        for rank, item in enumerate(st.session_state.evidence, start=1):
-            score = max(0, min(1, float(item["similarity"])))
-            st.markdown(
-                f'<div class="evidence"><div class="evidence-top"><span>#{rank} · {item["start_time"]} — {item["end_time"]}</span><span>{item["similarity"]:.3f}</span></div><div class="score-track"><div class="score-fill" style="width:{score * 100:.1f}%"></div></div><div class="evidence-text">{html.escape(str(item["text"]))}</div></div>',
-                unsafe_allow_html=True,
+    if uploaded and st.button("Build index", type="primary", width="stretch"):
+        progress = st.progress(0.0, "Starting")
+        try:
+            state.selected = index_video(
+                uploaded.getvalue(),
+                uploaded.name,
+                load_models()[0],
+                whisper_model,
+                lambda stage, fraction: progress.progress(fraction, stage),
             )
-    with evidence_right:
-        st.markdown('<div class="section-kicker">04 / Grounded answer</div>', unsafe_allow_html=True)
-        st.markdown(f'<div class="answer">{html.escape(st.session_state.answer)}</div>', unsafe_allow_html=True)
-        sources = ", ".join(f'{item["start_time"]} — {item["end_time"]}' for item in st.session_state.evidence)
-        st.markdown(f'<div class="source-line">SOURCES · {sources}</div>', unsafe_allow_html=True)
-        st.markdown('<div class="panel-note" style="margin-top:1.6rem">This response is constrained to the retrieved transcript chunks. No outside knowledge is added.</div>', unsafe_allow_html=True)
+            video_changed()
+        except Exception as error:
+            st.error(f"Processing failed: {error}")
+        progress.empty()
 
-if st.session_state.transcript and sum(len(str(segment["text"]).split()) for segment in st.session_state.transcript) < 5:
-    st.warning("Only a few spoken words were detected in this video. Try a video with clearer speech before asking content questions.")
+    library = {meta["id"]: meta for meta in list_videos()}
+    video_id = None
+    if library:
+        if state.get("selected") not in library:
+            state.selected = next(iter(library))
+        video_id = st.selectbox(
+            "Library",
+            list(library),
+            key="selected",
+            format_func=lambda item: library[item]["name"],
+            on_change=video_changed,
+        )
+        with st.popover("Delete this video"):
+            st.write("Removes the stored copy, transcript and index.")
+            if st.button("Delete permanently"):
+                delete_video(video_id)
+                load_video.clear()
+                state.history.pop(video_id, None)
+                video_changed()
+                st.rerun()
 
-if st.session_state.transcript:
-    st.markdown('<div class="section-kicker" style="margin-top:2.5rem">05 / Source transcript</div>', unsafe_allow_html=True)
-    with st.expander(f"Browse {len(st.session_state.transcript)} timestamped speech segments"):
-        for segment in st.session_state.transcript:
-            st.markdown(f'**{segment["start_time"]} — {segment["end_time"]}** &nbsp; {segment["text"]}')
+    st.divider()
+    top_k = st.slider("Passages to retrieve", 1, 5, 3)
+    threshold = st.slider(
+        "Refusal threshold",
+        -11.0,
+        3.0,
+        DEFAULT_THRESHOLD,
+        0.5,
+        help="Minimum reranker score. Raise it to refuse more often, lower it to answer more often.",
+    )
+    has_key = bool(os.getenv("OPENAI_API_KEY", "").strip())
+    use_llm = st.toggle(
+        "Phrase answers with an LLM",
+        value=has_key,
+        disabled=not has_key,
+        help="Sends your question and the retrieved passages to the configured API. "
+        "Off: the answer is a sentence quoted from the video, computed locally."
+        if has_key
+        else "Set OPENAI_API_KEY in .env to enable.",
+    )
+
+# ---------- main ----------
+if video_id is None:
+    st.header("Add a video to begin")
+    st.write(
+        "Upload a recording with clear speech in the sidebar, then press **Build index**. "
+        "It is transcribed and indexed on this computer, and stays in your library for next time."
+    )
+    st.caption("The first run downloads the speech and search models.")
+    st.stop()
+
+try:
+    video = load_video(video_id)
+except Exception as error:
+    st.error(f"Could not open this video: {error}. Delete it and add it again.")
+    st.stop()
+
+if not video.language.lower().startswith("en") and "multilingual" not in video.store.embedder.model_name:
+    st.warning(
+        f"Detected language: {video.language}. The default search models are English-only; "
+        "see the README for multilingual settings."
+    )
+
+watch, ask = st.columns([1.2, 1], gap="large")
+
+with watch:
+    st.video(str(video.video_path), start_time=state.get("seek", 0), autoplay="seek" in state)
+    if video.video_path.suffix in (".mkv", ".avi"):
+        st.caption("Your browser may not play this format. Search and transcript still work.")
+
+    transcript_tab, export_tab = st.tabs(["Transcript", "Export"])
+    with transcript_tab:
+        query = st.text_input("Filter transcript", placeholder="Type a word to filter").strip().lower()
+        matches = [(i, s) for i, s in enumerate(video.transcript) if query in s["text"].lower()]
+        with st.container(height=360):
+            if not matches:
+                st.caption("No lines match.")
+            for number, segment in matches:
+                # Button labels are Markdown, so the spoken text is escaped first.
+                st.button(
+                    f"**{clock(segment['start'])}** · {escape_markdown(segment['text'])}",
+                    key=f"line-{video_id}-{number}",
+                    on_click=seek,
+                    args=(segment["start"],),
+                    type="tertiary",
+                )
+    with export_tab:
+        st.download_button("Subtitles (.srt)", to_srt(video.transcript), f"{video.name}.srt")
+        st.download_button(
+            "Transcript (.txt)",
+            "\n".join(f"[{format_timestamp(s['start'])}] {s['text']}" for s in video.transcript),
+            f"{video.name}.txt",
+        )
+
+with ask:
+    with st.form("question_form", clear_on_submit=True):
+        question = st.text_input("Question", placeholder="Ask about something said in the video")
+        submitted = st.form_submit_button("Ask", type="primary")
+
+    history = state.history.setdefault(video_id, [])
+    if submitted and question.strip():
+        try:
+            with st.spinner("Searching the video…"):
+                evidence = video.store.search(question.strip(), top_k)
+                answer = generate_answer(
+                    question.strip(), evidence, video.store.reranker, threshold, use_llm
+                )
+            history.insert(0, (question.strip(), answer, evidence))
+        except Exception as error:
+            st.error(f"Search failed: {error}")
+
+    if not history:
+        st.caption(f"{len(video.store.chunks)} passages indexed. Answers come only from this video.")
+    else:
+        question, answer, evidence = history[0]
+        st.markdown(f"**{escape_markdown(question)}**")
+        card(answer.text, "answer refused" if answer.refused else "answer")
+        if answer.note:
+            st.warning(answer.note)
+        if answer.start is not None:
+            play_button(answer.start, "answer-play", f"Watch at {clock(answer.start)}")
+        if answer.refused:
+            st.caption("The closest passages are below, in case you want to check for yourself.")
+
+        with st.expander("Retrieved evidence", expanded=not answer.refused):
+            for rank, item in enumerate(evidence, start=1):
+                st.markdown(
+                    f'<div class="meta">#{rank} · {format_timestamp(item["start"])} – '
+                    f'{format_timestamp(item["end"])} · relevance {item["score"]:.1f} · '
+                    f'similarity {item["similarity"]:.2f}</div>',
+                    unsafe_allow_html=True,
+                )
+                card(item["text"])
+                play_button(item["start"], f"evidence-{rank}")
+
+        if len(history) > 1:
+            with st.expander(f"Earlier questions ({len(history) - 1})"):
+                for past_question, past_answer, _ in history[1:]:
+                    st.markdown(f'<div class="meta">{html.escape(past_question)}</div>', unsafe_allow_html=True)
+                    card(past_answer.text)

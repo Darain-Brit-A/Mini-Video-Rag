@@ -1,44 +1,40 @@
 """Convert short Whisper segments into overlapping, timestamped evidence chunks."""
 
-import json
-from pathlib import Path
+# Chosen with eval/run_eval.py: long chunks dilute similarity, very short ones lose context.
+MAX_WORDS = 60
+OVERLAP_SEGMENTS = 1
 
 
 def build_chunks(
-    segments: list[dict[str, object]], max_words: int = 150, overlap_segments: int = 1
-) -> list[dict[str, object]]:
-    """Group segments without splitting an individual transcript segment."""
-    chunks = []
-    current = []
-    current_words = 0
-    chunk_id = 1
+    segments: list[dict], max_words: int = MAX_WORDS, overlap_segments: int = OVERLAP_SEGMENTS
+) -> list[dict]:
+    """Group whole segments into windows of at most ``max_words``.
 
-    for segment in segments:
-        segment_words = len(str(segment["text"]).split())
-        if current and current_words + segment_words > max_words:
-            chunks.append(_make_chunk(chunk_id, current))
-            chunk_id += 1
-            current = current[-overlap_segments:] if overlap_segments else []
-            current_words = sum(len(str(item["text"]).split()) for item in current)
-        current.append(segment)
-        current_words += segment_words
-
-    if current:
-        chunks.append(_make_chunk(chunk_id, current))
+    A single segment longer than the limit becomes its own chunk. Every window
+    reaches past the previous one, so overlap never produces duplicate chunks.
+    """
+    sizes = [len(str(segment["text"]).split()) for segment in segments]
+    chunks: list[dict] = []
+    start = 0
+    covered = 0  # number of segments already present in some chunk
+    while covered < len(segments):
+        # Drop overlap that would leave no room for the next unseen segment.
+        while start < covered and sum(sizes[start : covered + 1]) > max_words:
+            start += 1
+        end = covered + 1
+        while end < len(segments) and sum(sizes[start : end + 1]) <= max_words:
+            end += 1
+        chunks.append(_make_chunk(len(chunks) + 1, segments[start:end]))
+        covered = end
+        start = max(end - overlap_segments, 0)
     return chunks
 
 
-def _make_chunk(chunk_id: int, segments: list[dict[str, object]]) -> dict[str, object]:
-    first, last = segments[0], segments[-1]
+def _make_chunk(chunk_id: int, segments: list[dict]) -> dict:
     return {
         "chunk_id": chunk_id,
-        "start": first["start"],
-        "end": last["end"],
-        "start_time": first["start_time"],
-        "end_time": last["end_time"],
+        "start": segments[0]["start"],
+        "end": segments[-1]["end"],
         "text": " ".join(str(segment["text"]) for segment in segments),
+        "segments": segments,
     }
-
-
-def save_chunks(chunks: list[dict[str, object]], output_path: Path) -> None:
-    output_path.write_text(json.dumps(chunks, indent=2), encoding="utf-8")

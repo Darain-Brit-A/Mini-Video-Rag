@@ -1,268 +1,136 @@
 # Mini Video RAG
 
-> **Grounded Video Question Answering via Speech Transcription & Semantic Vector Search**
+> Ask a video a question, see the evidence, and jump to the moment it was said.
 
-Mini Video RAG is a lightweight, local Retrieval-Augmented Generation (RAG) system designed to make single 5–10 minute videos fully searchable. It converts spoken audio into timestamped speech segments, groups them into overlapping contextual chunks, embeds them into dense vector representations, and indexes them with FAISS. When a question is asked, the system retrieves the top-$k$ most semantically relevant moments and generates a strictly grounded answer with precise source timestamp citations.
+Mini Video RAG turns a recording with speech into a searchable, timestamped knowledge base. It runs on your own CPU. An LLM is optional.
 
-The project works completely **offline by default** with a local extractive fallback, and optionally supports OpenAI LLMs for natural language synthesis.
+- **Answers with receipts**: every answer links to its timestamp, and one click plays the video from there.
+- **Refuses instead of guessing**: if no passage is relevant enough, it says so.
+- **Index once**: videos are stored in a local library, identified by content.
+- **Measured**: retrieval and refusal quality are scored on labeled questions.
 
----
+## Quickstart
 
-## Architecture & Data Flow
+Needs Python 3.10 or newer. FFmpeg on PATH is used if present, otherwise a bundled copy.
 
-```mermaid
-flowchart TD
-    subgraph Ingestion["1. Ingestion & Indexing Pipeline"]
-        A[Input Video: MP4 / MOV / MKV / AVI / WEBM] -->|FFmpeg| B[Mono 16kHz WAV Audio]
-        B -->|faster-whisper + VAD| C[Timestamped Speech Segments]
-        C -->|Segment-aware sliding window| D[Overlapping Chunks ~150 words]
-        D -->|all-MiniLM-L6-v2| E[Normalized Dense Vectors]
-        E -->|IndexFlatIP| F[(FAISS Vector Store + Metadata)]
-    end
-
-    subgraph QueryPipeline["2. Semantic Retrieval & Grounded Generation"]
-        Q[User Question] -->|all-MiniLM-L6-v2| QV[Question Embedding]
-        QV -->|Cosine Similarity Search| F
-        F -->|Top-k Highest Similarity| R[Retrieved Evidence Chunks]
-        R --> G{Similarity >= Threshold?}
-        G -- No --> REF[Refusal: Insufficient evidence in video]
-        G -- Yes --> H[Grounded Answer Generator]
-        H -->|Optional OpenAI API / Local Extractive Fallback| ANS[Grounded Answer with Source Timestamps]
-    end
-```
-
----
-
-## Key Features
-
-- **End-to-End Local Pipeline**: Works out-of-the-box on CPU without mandatory third-party API keys or external subscriptions.
-- **Accurate Speech-to-Text**: Employs `faster-whisper` (CTranslate2 backend) with integrated Voice Activity Detection (VAD) and automatic language detection.
-- **Segment-Aware Timestamp Chunking**: Groups adjacent speech segments into ~150-word chunks with sliding overlap while preserving original utterance boundaries.
-- **Semantic Vector Indexing**: Uses `sentence-transformers/all-MiniLM-L6-v2` with $L_2$-normalized embeddings and FAISS `IndexFlatIP` for cosine similarity matching.
-- **Grounded & Hallucination-Resistant**: Responses are strictly constrained to retrieved transcript segments. If similarity scores fall below the configurable threshold, the system explicitly refuses to answer.
-- **Modern Streamlit Dashboard**: Includes real-time pipeline status, progress indicators, cosine similarity score bars, collapsible full-transcript explorer, and adjustable runtime parameters.
-- **Synthetic Test Generator**: Includes a built-in generator script (`generate_sample_video.py`) to create sample speech videos for rapid testing.
-
----
-
-## Project Structure
-
-```text
-mini-video-rag/
-├── app.py                      # Streamlit interactive web dashboard
-├── generate_sample_video.py    # Test video generator with synthesized speech
-├── requirements.txt            # Python dependencies
-├── .env.example                # Environment configuration template
-├── .env                        # Local environment variables (git-ignored)
-├── README.md                   # Project documentation
-├── src/
-│   ├── __init__.py             # Package marker
-│   ├── transcription.py        # FFmpeg audio extraction & faster-whisper transcription
-│   ├── chunking.py             # Timestamp-preserving overlapping text chunking
-│   ├── embeddings.py           # Lazy-loaded SentenceTransformer embedding wrapper
-│   ├── retrieval.py            # FAISS IndexFlatIP store & top-k similarity search
-│   ├── generation.py           # Grounded answer generation (OpenAI / extractive fallback)
-│   └── utils.py                # Directory setup and timestamp formatting helpers
-├── data/                       # Local data storage (git-ignored)
-│   ├── videos/                 # Uploaded video files and extracted WAV audio
-│   ├── transcripts/            # Raw Whisper JSON transcripts with timestamps
-│   └── chunks/                 # Processed JSON chunk files
-└── vectorstore/                # FAISS vector indices and chunk mappings (git-ignored)
-```
-
----
-
-## Prerequisites
-
-- **Python**: Version `3.10` or higher.
-- **FFmpeg**:
-  - The application automatically detects system `ffmpeg` on PATH.
-  - If system FFmpeg is not installed, the bundled `imageio-ffmpeg` package will automatically supply a compatible binary.
-
----
-
-## Installation & Setup
-
-### 1. Clone or Open the Repository
-
-```bash
-cd mini-video-rag
-```
-
-### 2. Create and Activate a Virtual Environment
-
-**On Windows (PowerShell):**
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-```
-
-**On macOS / Linux:**
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-### 3. Install Dependencies
-
-```bash
-python -m pip install --upgrade pip
 pip install -r requirements.txt
-```
-
-### 4. Configure Environment Variables (Optional)
-
-Copy `.env.example` to create your local `.env` file:
-
-**Windows (PowerShell):**
-```powershell
-Copy-Item .env.example .env
-```
-
-**macOS / Linux:**
-```bash
-cp .env.example .env
-```
-
-Edit `.env` to configure optional settings:
-
-```env
-# Optional: Enables natural language answer synthesis via OpenAI
-OPENAI_API_KEY=your_openai_api_key_here
-OPENAI_MODEL=gpt-4o-mini
-
-# Optional: Local model configurations
-WHISPER_MODEL=small
-EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
-```
-
-> **Note**: An OpenAI API key is **not required**. Without a key, the system uses an extractive fallback that returns the exact verbatim transcript passage matching the question.
-
----
-
-## Quickstart: Generate a Sample Video
-
-If you do not have a video on hand, run the included sample generator script:
-
-```bash
-python generate_sample_video.py
-```
-
-This creates `data/videos/sample_lecture.mp4` containing synthesized speech on AI and RAG topics, ready for immediate testing.
-
----
-
-## Running the Application
-
-Launch the Streamlit dashboard:
-
-```bash
 streamlit run app.py
 ```
 
-Once started, open your browser at `http://localhost:8501`.
+On macOS or Linux, activate with `source .venv/bin/activate`.
 
----
+Open <http://localhost:8501>, upload a video and press **Build index**. The first run downloads the models.
 
-## How to Use the App
+No video handy? On Windows, `python generate_sample_video.py` creates a narrated one in `data/videos/`.
 
-1. **Upload Video**: Select a video (`.mp4`, `.mov`, `.mkv`, `.avi`, `.webm`), ideally 5–10 minutes long.
-2. **Build Retrieval Index**: Click **Build index →**. The app extracts audio, runs Whisper speech recognition, builds text chunks, computes dense embeddings, and stores the FAISS index.
-3. **Inspect Transcripts & Metrics**: Review the total indexed chunks, language detection output, and expand the **Source transcript** section to browse timestamped speech segments.
-4. **Ask Questions**: Type a question regarding the video content (e.g., *"What problem does this method solve?"*).
-5. **Adjust Parameters**:
-   - **Top-k Slider**: Select how many chunks to retrieve (default: `3`).
-   - **Similarity Threshold** (Sidebar): Adjust the cutoff score (default: `0.30`) below which the system refuses unsupported queries.
-6. **Review Grounded Evidence**: Inspect the retrieved chunks ranked by cosine similarity, visual similarity progress bars, and the grounded response with timestamp citations.
+## How it works
 
----
+```mermaid
+flowchart TD
+    V[Video] -->|FFmpeg| A[16 kHz mono audio]
+    A -->|faster-whisper + VAD| S[Timestamped segments]
+    S -->|whole segments, ~60 words, 1 overlap| C[Chunks]
+    C -->|all-MiniLM-L6-v2| F[(FAISS)]
+    C --> K[(BM25)]
+    Q[Question] --> F
+    Q --> K
+    F -->|reciprocal rank fusion| R[Top 10 candidates]
+    K --> R
+    R -->|cross-encoder reranker| T[Top-k evidence]
+    T --> G{Best score >= threshold?}
+    G -- No --> N[Refuse]
+    G -- Yes --> W[Quote the best sentence, or ask an LLM]
+```
 
-## How Each Component Works
-
-### 1. Audio Extraction & Transcription (`src/transcription.py`)
-- Extracts a single-channel 16 kHz WAV audio stream using FFmpeg.
-- Runs `faster-whisper` with Voice Activity Detection (`vad_filter=True`) to suppress silent segments.
-- Formats every segment with start/end float seconds and formatted `HH:MM:SS` display timestamps.
-
-### 2. Timestamped Chunking (`src/chunking.py`)
-- Accumulates consecutive speech segments until reaching approximately 150 words.
-- Preserves segment integrity without splitting individual speech segments across chunks.
-- Applies a 1-segment sliding overlap to maintain conversational context across chunk boundaries.
-
-### 3. Sentence Embeddings (`src/embeddings.py`)
-- Uses `sentence-transformers/all-MiniLM-L6-v2` to map chunks and user questions into 384-dimensional dense vectors.
-- Embeddings are $L_2$-normalized so that inner product calculations represent exact cosine similarities.
-
-### 4. Vector Storage & Semantic Retrieval (`src/retrieval.py`)
-- Initializes an in-memory FAISS `IndexFlatIP` index.
-- Encodes incoming user questions and performs vector search against chunk embeddings.
-- Returns the top-$k$ closest chunks ranked by similarity score.
-
-### 5. Grounded Generation (`src/generation.py`)
-- Enforces strict grounding: only the top-$k$ retrieved chunks are provided as context.
-- **With `OPENAI_API_KEY`**: Prompts the LLM with `temperature=0` and a system guardrail prohibiting speculation outside the transcript context.
-- **Without API Key (Fallback)**: Extracts and formats the highest-scoring passage with its timestamp range.
-- **Guardrail**: If the top similarity score is below the threshold or evidence is insufficient, returns an explicit refusal:
-  > *"I could not find enough information about this in the video."*
-
----
-
-## Configuration Reference
-
-| Variable | Default Value | Description |
+| Stage | File | Why |
 |---|---|---|
-| `OPENAI_API_KEY` | *(Empty)* | Optional OpenAI API key for LLM-based answer generation. |
-| `OPENAI_MODEL` | `gpt-4o-mini` | OpenAI model identifier used for generation. |
-| `WHISPER_MODEL` | `small` | Faster-Whisper model size (`tiny`, `base`, `small`, `medium`, `large-v3`). |
-| `EMBEDDING_MODEL` | `sentence-transformers/all-MiniLM-L6-v2` | Hugging Face embedding model path or identifier. |
+| Transcription | `src/transcription.py` | Whisper with voice activity detection gives text with start and end times. |
+| Chunking | `src/chunking.py` | Never splits a segment, so timestamps stay exact. Short chunks keep one topic each. |
+| Retrieval | `src/retrieval.py` | FAISS finds meaning, BM25 finds exact words and names, fusion merges their rankings. |
+| Reranking | `src/embeddings.py` | A cross-encoder reads question and passage together. Its score also drives refusal. |
+| Answering | `src/generation.py` | Without a key, the most relevant sentence is quoted verbatim. |
+| Storage | `src/pipeline.py` | One folder per video under `data/library/`, keyed by a content hash. |
 
----
+## Evaluation
 
-## Evaluation Methodology
+```powershell
+python eval/run_eval.py
+```
 
-To evaluate retrieval and grounding performance for academic or benchmark purposes:
+Two narrated lectures (about 4 minutes each, synthetic voice, transcribed with Whisper `small`) with 19 answerable and 10 unanswerable questions each. The refusal threshold was picked on **dev**; **test** was not used to pick it.
 
-1. **Test Dataset**: Prepare 5–10 representative questions with known answer timestamps in the video.
-2. **Metrics**:
-   - **Recall@k**: Percentage of questions where the ground-truth video timestamp is present within the top-$k$ retrieved chunks.
-   - **Top-1 Accuracy**: Proportion of questions where the highest-ranked chunk directly answers the query.
-   - **Cosine Similarity Distribution**: Comparison of similarity scores for relevant queries versus out-of-domain queries.
+| Metric | Dev | Test | Previous version (dev / test) |
+|---|---|---|---|
+| Recall@1 | 89% | 95% | 84% / 74% |
+| Recall@3 | 89% | 100% | 89% / 100% |
+| Mean reciprocal rank | 90% | 97% | 88% / 87% |
+| Answerable questions answered | 100% | 100% | 95% / 63% |
+| Quoted text contains the answer | 68% | 89% | 79% / 58% |
+| Unanswerable questions refused | 90% | 80% | 50% / 60% |
 
-### Sample Evaluation Table
+The previous version quoted a whole chunk of up to 150 words; this one quotes a single sentence.
 
-| Question | Ground Truth Timestamp | Top-1 Retrieved Timestamp | Top-3 Contains Answer? | Top-1 Similarity | Grounded Correctly? |
-|---|---|---|---|---|---|
-| *What is the main topic?* | `00:00:15` | `00:00:14 - 00:00:48` | Yes | 0.742 | Yes |
-| *How does FAISS work?* | `00:02:10` | `00:02:05 - 00:02:40` | Yes | 0.685 | Yes |
-| *What is quantum computing?* | *(Not in video)* | `00:01:20 - 00:01:50` | No | 0.184 | Refused (Passed) |
+Read these as indicative, not as a benchmark: the set is small (one question moves a score by 5 to 10 points), the speech is clean synthetic audio, and the chunk size was compared with the test lecture visible. Real recordings with noise or accents will do worse.
 
----
+### Known limits
 
-## Viva / Academic Presentation Guide
+- A question that is close to the topic but not covered ("What is the world speed record on a bicycle?") can still pass the threshold. Without an LLM you then get a related but non-answering quote. With an LLM, the prompt tells it to refuse.
+- The quoted sentence is sometimes next to the answer rather than containing it. The evidence list shows the whole passage.
+- Only speech is searched. Slides and on-screen text are not read.
+- Browsers may not play `.mkv` or `.avi`; search and transcript still work.
 
-| Concept | Explanation |
+## Configuration
+
+Copy `.env.example` to `.env`. Everything is optional.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `OPENAI_API_KEY` | empty | Enables LLM-phrased answers. |
+| `OPENAI_MODEL` | `gpt-4o-mini` | Model name. |
+| `OPENAI_BASE_URL` | OpenAI | Any compatible server, such as Ollama at `http://localhost:11434/v1`. |
+| `WHISPER_MODEL` | `small` | `tiny`, `base`, `small`, `medium`, `large-v3`. |
+| `EMBEDDING_MODEL` | `sentence-transformers/all-MiniLM-L6-v2` | Semantic search model. |
+| `RERANKER_MODEL` | `cross-encoder/ms-marco-MiniLM-L-6-v2` | Reranking and refusal model. |
+
+For non-English videos, set both search models to multilingual ones:
+
+```env
+EMBEDDING_MODEL=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+RERANKER_MODEL=cross-encoder/mmarco-mMiniLMv2-L12-H384-v1
+```
+
+The refusal threshold depends on the reranker, so adjust the sidebar slider if you change it. Multilingual quality has not been measured here.
+
+## Privacy and security
+
+- Videos, transcripts and indexes stay in `data/`, which git ignores.
+- With an LLM enabled, your question and the retrieved passages are sent to that API. The video is not.
+- The app has no login and listens only on `127.0.0.1`. Do not expose it without adding authentication.
+
+## Development
+
+```powershell
+pip install -r requirements-dev.txt
+pytest
+ruff check .
+```
+
+Tests use small fake models, so they run in seconds and download nothing.
+
+## Viva / presentation guide
+
+| Question | Answer |
 |---|---|
-| **What is RAG?** | Retrieval-Augmented Generation enhances generative AI by retrieving factual context from an external data source (e.g. video transcripts) before generating an answer. |
-| **Why use dense embeddings over keyword search (BM25)?** | Embeddings capture semantic meaning and intent, allowing queries to match relevant video moments even if they do not share identical vocabulary. |
-| **Why normalize vectors for FAISS `IndexFlatIP`?** | For unit vectors, the inner product $\mathbf{u} \cdot \mathbf{v}$ is mathematically identical to cosine similarity: $\frac{\mathbf{u} \cdot \mathbf{v}}{\|\mathbf{u}\|\|\mathbf{v}\|}$, eliminating the need for expensive division during search. |
-| **Why store timestamps in chunks?** | Timestamps provide verifiability and auditability, allowing users to jump directly to the video timestamp where the statement was made. |
-| **How is hallucination prevented?** | By strictly limiting the LLM context to retrieved chunks, enforcing a zero-temperature prompt, and refusing to answer when similarity scores fall below the threshold. |
-
----
-
-## Troubleshooting
-
-- **`RuntimeError: FFmpeg is unavailable`**:
-  Ensure `imageio-ffmpeg` is installed (`pip install imageio-ffmpeg`) or install system FFmpeg and verify with `ffmpeg -version`.
-- **First run is slow**:
-  The first execution downloads Whisper and SentenceTransformer models locally. Subsequent runs use cached weights.
-- **Language Warning**:
-  The default `all-MiniLM-L6-v2` embedding model is optimized for English. For multilingual videos, set `EMBEDDING_MODEL=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` in `.env`.
-- **No speech segments found**:
-  Verify the video has an audible voice track. Audio tracks with heavy background noise or music only may be filtered out by VAD.
-
----
+| What is RAG? | Retrieve relevant evidence first, then answer from that evidence only. |
+| Why both embeddings and BM25? | Embeddings match paraphrases; BM25 matches exact names and numbers. |
+| What is reciprocal rank fusion? | Each ranking gives a passage `1/(60 + rank)`; the sums are sorted, so the two score scales never need comparing. |
+| Why add a cross-encoder? | An embedding compresses question and passage separately. A cross-encoder reads them together, which is more accurate but too slow for every passage, so it only reorders the top candidates. |
+| Why normalise vectors for `IndexFlatIP`? | The inner product of unit vectors is their cosine similarity. |
+| How is hallucination limited? | A relevance threshold, verbatim quoting by default, and a strict prompt when an LLM is used. It reduces the risk and does not remove it. |
 
 ## License
 
-This project is open-source and intended for academic, research, and demonstration purposes.
+This project is intended for academic, research and demonstration purposes.
