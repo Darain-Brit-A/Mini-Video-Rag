@@ -168,6 +168,7 @@ with st.sidebar:
         value=has_key,
         disabled=not has_key,
         help="Sends your question and the retrieved passages to the configured API. "
+        "Asking for a summary sends the transcript, thinned if very long. "
         "Off: the answer is a sentence quoted from the video, computed locally."
         if has_key
         else "Set OPENAI_API_KEY in .env to enable.",

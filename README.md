@@ -109,7 +109,7 @@ The refusal threshold depends on the reranker, so adjust the sidebar slider if y
 ## Privacy and security
 
 - Videos, transcripts and indexes stay in `data/`, which git ignores.
-- With an LLM enabled, your question and the retrieved passages are sent to that API. The video is not.
+- With an LLM enabled, your question and the retrieved passages are sent to that API. Asking what the video is about, or for a summary, sends the transcript (thinned if very long). The video file is never sent.
 - The app has no login and listens only on `127.0.0.1`. Do not expose it without adding authentication.
 
 ## Development
