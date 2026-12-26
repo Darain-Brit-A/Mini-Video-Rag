@@ -1,0 +1,14 @@
+[server]
+# The app has no login, so only this machine may reach it.
+address = "127.0.0.1"
+maxUploadSize = 1024
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#1c6b5e"
+backgroundColor = "#f4f6f1"
+secondaryBackgroundColor = "#e8ede5"
+textColor = "#17221f"

@@ -1,0 +1,108 @@
+{
+  "dev": {
+    "answerable": [
+      ["How many bees live in a colony during summer?", "thirty thousand|30,000"],
+      ["How many eggs can the queen lay per day?", "eggs in a single day"],
+      ["What is the purpose of male bees?", "only purpose|mate with a queen"],
+      ["What happens to drones in the autumn?", "push the drones|save supplies"],
+      ["What jobs does a worker do as she ages?", "cleans cells|nurses the larvae"],
+      ["How long does a summer worker live?", "six weeks|6 weeks"],
+      ["Who decoded the waggle dance?", "frisch|frish"],
+      ["How do bees tell each other the direction of food?", "angle of that"],
+      ["How is distance communicated?", "one kilomet|1 kilomet"],
+      ["When did von Frisch win the Nobel Prize?", "nobel"],
+      ["What makes a larva become a queen?", "royal jelly"],
+      ["What temperature is the brood kept at?", "thirty five|35"],
+      ["How do bees cool the hive when it is hot?", "droplets of water|fan their wings"],
+      ["How much water is in fresh nectar?", "eighty percent|80"],
+      ["How many flowers are needed for a kilogram of honey?", "million flowers"],
+      ["What is swarming?", "colony reproduces"],
+      ["How does a swarm choose its new home?", "vote|enough scouts"],
+      ["What is the biggest threat to honeybees?", "mite"],
+      ["What can I do to help bees?", "plant flowers"]
+    ],
+    "unanswerable": [
+      "What is the capital of France?",
+      "How do I bake a chocolate cake?",
+      "Who won the football world cup?",
+      "How much does a beehive cost to buy?",
+      "What is the treatment for a bee sting allergy?",
+      "How fast can a honeybee fly in miles per hour?",
+      "Which country produces the most honey?",
+      "How do wasps build their nests?",
+      "What is quantum computing?",
+      "Explain how vaccines work."
+    ]
+  },
+  "test": {
+    "answerable": [
+      ["Do gyroscopic effects explain why a bicycle balances?", "gyroscop"],
+      ["What did the 2011 experiment show?", "still balanced|counter"],
+      ["What is countersteering?", "countersteer|push the left"],
+      ["Which gear should I use for climbing?", "low gear"],
+      ["What is cadence?", "cadence"],
+      ["What pedalling rate is recommended?", "eighty and ninety|80"],
+      ["Which brake gives the most stopping power?", "front brake"],
+      ["Which brakes are better in the rain?", "disc brake|rim brake"],
+      ["What should I check before riding?", "tyres, brakes|tires, brakes"],
+      ["What pressure should road tyres be?", "psi"],
+      ["How often should the chain be oiled?", "hundred kilomet|oil the chain"],
+      ["When should a chain be replaced?", "elongation|0.75|point seven"],
+      ["Why is it bad to delay replacing a worn chain?", "sprockets"],
+      ["When do brake pads need changing?", "grooves"],
+      ["How do I know if my saddle is too high?", "hips"],
+      ["How should I set the saddle height?", "heel"],
+      ["What lights do I need?", "white light"],
+      ["How do I repair a flat tyre?", "puncture|levers|inner tube"],
+      ["What is the topic of the next session?", "frame material"]
+    ],
+    "unanswerable": [
+      "What is the capital of Japan?",
+      "How do I cook rice?",
+      "Who painted the Mona Lisa?",
+      "How much does a carbon road bike cost?",
+      "What is the world speed record on a bicycle?",
+      "Who invented the bicycle?",
+      "How many calories does cycling burn per hour?",
+      "How do I charge an electric bike battery?",
+      "What causes earthquakes?",
+      "How does photosynthesis work?"
+    ]
+  },
+  "holdout": {
+    "answerable": [
+      ["What is a sourdough starter made of?", "flour and water"],
+      ["What makes the dough rise?", "carbon dioxide"],
+      ["Why does the bread taste sour?", "acid"],
+      ["How do I begin a starter?", "equal (weights|waits)|whole ?meal"],
+      ["How often should I feed a starter kept in the refrigerator?", "once a week"],
+      ["What is the dark liquid on top of my starter?", "hooch|hooc|harmless"],
+      ["When should I throw my starter out?", "pink|mou?ld"],
+      ["How much salt goes in the recipe?", "10 ?g|ten grams"],
+      ["What is the hydration of this dough?", "70|seventy"],
+      ["Who popularised autolyse?", "cal ?v"],
+      ["What does salt do to the dough?", "gluten|slows"],
+      ["Do I need to knead it?", "fold"],
+      ["How long is bulk fermentation?", "(4|four) to (6|six)"],
+      ["How can I tell the dough is ready?", "half|bubbles|jiggle"],
+      ["Why put it in the fridge overnight?", "flavou?r|score"],
+      ["What temperature should the oven be?", "250|two hundred and fifty"],
+      ["Why bake with the lid on?", "steam"],
+      ["How long should the loaf cool?", "(2|two) hours"],
+      ["Why is my bread so dense?", "weak starter|fermentation time"],
+      ["What will next week's talk cover?", "\\brye\\b|\\bry bread"]
+    ],
+    "unanswerable": [
+      "What is the capital of Italy?",
+      "How do I change a car tyre?",
+      "Who wrote Romeo and Juliet?",
+      "How many calories are in a slice of bread?",
+      "How do I make a gluten free loaf?",
+      "How much does a cast iron pot cost?",
+      "How long does baked bread stay fresh?",
+      "Can I use instant yeast to make pizza?",
+      "What is the boiling point of nitrogen?",
+      "How do I knit a scarf?"
+    ]
+  }
+}

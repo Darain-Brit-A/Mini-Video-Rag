@@ -2,24 +2,26 @@
 
 from pathlib import Path
 
-
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = PROJECT_ROOT / "data"
-VIDEO_DIR = DATA_DIR / "videos"
-TRANSCRIPT_DIR = DATA_DIR / "transcripts"
-CHUNK_DIR = DATA_DIR / "chunks"
-VECTORSTORE_DIR = PROJECT_ROOT / "vectorstore"
-
-
-def ensure_project_directories() -> None:
-    """Create the simple local storage folders used by this one-video demo."""
-    for directory in (VIDEO_DIR, TRANSCRIPT_DIR, CHUNK_DIR, VECTORSTORE_DIR):
-        directory.mkdir(parents=True, exist_ok=True)
+LIBRARY_DIR = PROJECT_ROOT / "data" / "library"
 
 
 def format_timestamp(seconds: float) -> str:
     """Turn seconds into a readable HH:MM:SS timestamp."""
-    total_seconds = max(0, int(seconds))
-    hours, remainder = divmod(total_seconds, 3600)
+    total = max(0, int(seconds))
+    hours, remainder = divmod(total, 3600)
     minutes, seconds = divmod(remainder, 60)
     return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
+
+
+def to_srt(segments: list[dict]) -> str:
+    """Render transcript segments as a SubRip subtitle file."""
+
+    def stamp(value: float) -> str:
+        millis = max(0, round(value * 1000))
+        return f"{format_timestamp(millis // 1000)},{millis % 1000:03d}"
+
+    return "\n".join(
+        f"{number}\n{stamp(item['start'])} --> {stamp(item['end'])}\n{item['text']}\n"
+        for number, item in enumerate(segments, start=1)
+    )

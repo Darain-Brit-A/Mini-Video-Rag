@@ -2,14 +2,10 @@ __pycache__/
 *.py[cod]
 .venv/
 .env
-.streamlit/
+.streamlit/secrets.toml
 
-# Generated one-video artifacts
-data/videos/*
-!data/videos/.gitkeep
-data/transcripts/*
-!data/transcripts/.gitkeep
-data/chunks/*
-!data/chunks/.gitkeep
-vectorstore/*
-!vectorstore/.gitkeep
+# Uploaded videos and indexes
+data/
+
+# Personal tool settings (may hold tokens)
+.claude/settings.local.json

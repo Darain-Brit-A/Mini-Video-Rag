@@ -1,51 +1,54 @@
+"""Create a narrated test video with the Windows speech synthesiser.
+
+Usage: python generate_sample_video.py [script.txt] [output.mp4]
+"""
+
 import os
 import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
 import imageio_ffmpeg
 
-wav_path = os.path.abspath("data/videos/sample_lecture.wav")
-mp4_path = os.path.abspath("data/videos/sample_lecture.mp4")
+ROOT = Path(__file__).resolve().parent
 
-# PowerShell command to synthesize clean speech
-ps_script = f'''
-Add-Type -AssemblyName System.Speech
-$synth = New-Object System.Speech.Synthesis.SpeechSynthesizer
-$synth.Rate = 0
-$synth.SetOutputToWaveFile("{wav_path.replace(chr(92), '/')}")
-$text = "Welcome to this lecture on Artificial Intelligence and Video Retrieval Augmented Generation. " +
-        "First, let us examine how semantic embeddings work. Embeddings convert words and sentences into high dimensional vectors where semantically similar concepts are located close together in vector space. " +
-        "Second, we use FAISS, which stands for Facebook AI Similarity Search, to index these dense vectors and perform ultra fast cosine similarity search. " +
-        "Third, speech recognition models like Whisper extract timestamped transcripts directly from the video audio track. " +
-        "Finally, when a user asks a question, the system retrieves only the top three most relevant timestamped chunks and passes them to the language model. " +
-        "In conclusion, Retrieval Augmented Generation prevents hallucination by grounding all responses directly in verified transcript evidence. Thank you."
-$synth.Speak($text)
-$synth.Dispose()
-'''
 
-print("Synthesizing speech audio...")
-res = subprocess.run(["powershell", "-NoProfile", "-Command", ps_script], capture_output=True, text=True)
-print("PS output:", res.stdout, res.stderr)
+def main() -> None:
+    if sys.platform != "win32":
+        sys.exit("This generator uses Windows speech synthesis. On other systems, upload your own video.")
 
-if os.path.exists(wav_path):
-    print(f"Generated WAV file ({os.path.getsize(wav_path)} bytes). Creating MP4 video...")
-    ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
-    
-    # Generate MP4 video with a test card visual and the synthesized audio
-    cmd = [
-        ffmpeg_exe,
-        "-y",
-        "-f", "lavfi",
-        "-i", "color=c=#1e1e2e:s=1280x720:r=25",
-        "-i", wav_path,
-        "-c:v", "libx264",
-        "-tune", "stillimage",
-        "-c:a", "aac",
-        "-b:a", "192k",
-        "-pix_fmt", "yuv420p",
-        "-shortest",
-        mp4_path
-    ]
-    res_ffmpeg = subprocess.run(cmd, capture_output=True, text=True)
-    if os.path.exists(mp4_path):
-        print(f"Successfully generated test video at: {mp4_path} ({os.path.getsize(mp4_path)} bytes)")
-    else:
-        print("FFmpeg error:", res_ffmpeg.stderr)
+    script = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "eval" / "lecture_dev.txt"
+    output = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "data" / "videos" / "sample_lecture.mp4"
+    output.parent.mkdir(parents=True, exist_ok=True)
+
+    with tempfile.TemporaryDirectory() as folder:
+        wav = Path(folder) / "speech.wav"
+        # Paths travel as environment variables so they are never parsed as PowerShell code.
+        command = (
+            "Add-Type -AssemblyName System.Speech;"
+            "$s = New-Object System.Speech.Synthesis.SpeechSynthesizer;"
+            "$s.SetOutputToWaveFile($env:TTS_OUT);"
+            "$s.Speak((Get-Content -Raw -Encoding UTF8 $env:TTS_IN));"
+            "$s.Dispose()"
+        )
+        subprocess.run(
+            ["powershell", "-NoProfile", "-Command", command],
+            env={**os.environ, "TTS_IN": str(script.resolve()), "TTS_OUT": str(wav)},
+            check=True,
+        )
+        subprocess.run(
+            [
+                imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error",
+                "-f", "lavfi", "-i", "color=c=#17221f:s=1280x720:r=10",
+                "-i", str(wav),
+                "-c:v", "libx264", "-tune", "stillimage", "-pix_fmt", "yuv420p",
+                "-c:a", "aac", "-shortest", str(output),
+            ],
+            check=True,
+        )
+    print(f"Created {output}")
+
+
+if __name__ == "__main__":
+    main()

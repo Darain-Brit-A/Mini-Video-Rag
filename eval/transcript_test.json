@@ -1,0 +1,275 @@
+[
+ {
+  "start": 0.0,
+  "end": 2.0,
+  "start_time": "00:00:00",
+  "end_time": "00:00:02",
+  "text": "Welcome back!"
+ },
+ {
+  "start": 2.0,
+  "end": 8.5,
+  "start_time": "00:00:02",
+  "end_time": "00:00:08",
+  "text": "In this session I want to walk through how a bicycle stays upright and how to look after one."
+ },
+ {
+  "start": 8.5,
+  "end": 15.3,
+  "start_time": "00:00:08",
+  "end_time": "00:00:15",
+  "text": "Many people believe a bicycle balances only because the spinning wheels act like gyroscopes."
+ },
+ {
+  "start": 15.3,
+  "end": 17.9,
+  "start_time": "00:00:15",
+  "end_time": "00:00:17",
+  "text": "That is not the whole story."
+ },
+ {
+  "start": 17.9,
+  "end": 26.0,
+  "start_time": "00:00:17",
+  "end_time": "00:00:26",
+  "text": "In 2011, researchers built a strange bicycle with counter-rotating wheels that cancelled the gyroscopic effect,"
+ },
+ {
+  "start": 26.0,
+  "end": 29.1,
+  "start_time": "00:00:26",
+  "end_time": "00:00:29",
+  "text": "and it still balanced by itself."
+ },
+ {
+  "start": 29.1,
+  "end": 34.6,
+  "start_time": "00:00:29",
+  "end_time": "00:00:34",
+  "text": "What matters is that when the bike starts to lean, the front wheel turns into the lean,"
+ },
+ {
+  "start": 34.6,
+  "end": 38.8,
+  "start_time": "00:00:34",
+  "end_time": "00:00:38",
+  "text": "which moves the wheels back underneath the center of mass."
+ },
+ {
+  "start": 38.8,
+  "end": 42.2,
+  "start_time": "00:00:38",
+  "end_time": "00:00:42",
+  "text": "Riders also use counter-steering."
+ },
+ {
+  "start": 42.2,
+  "end": 50.3,
+  "start_time": "00:00:42",
+  "end_time": "00:00:50",
+  "text": "To turn left, you briefly push the left handlebar forward, which tips the bike to the left before the turn begins."
+ },
+ {
+  "start": 50.3,
+  "end": 52.7,
+  "start_time": "00:00:50",
+  "end_time": "00:00:52",
+  "text": "Now, the drivetrain."
+ },
+ {
+  "start": 52.7,
+  "end": 58.7,
+  "start_time": "00:00:52",
+  "end_time": "00:00:58",
+  "text": "Your feet turn the chainring at the front, the chain carries that motion to the sprockets at the rear,"
+ },
+ {
+  "start": 58.7,
+  "end": 61.7,
+  "start_time": "00:00:58",
+  "end_time": "00:01:01",
+  "text": "and the rear wheel drives you forward."
+ },
+ {
+  "start": 61.7,
+  "end": 68.4,
+  "start_time": "00:01:01",
+  "end_time": "00:01:08",
+  "text": "A low gear, with a small ring in front and a large sprocket at the back, makes climbing easier."
+ },
+ {
+  "start": 68.4,
+  "end": 71.9,
+  "start_time": "00:01:08",
+  "end_time": "00:01:11",
+  "text": "A high gear is for speed on flat roads."
+ },
+ {
+  "start": 71.9,
+  "end": 78.4,
+  "start_time": "00:01:11",
+  "end_time": "00:01:18",
+  "text": "Cyclists often talk about cadence, which is the number of pedal revolutions per minute."
+ },
+ {
+  "start": 78.4,
+  "end": 83.5,
+  "start_time": "00:01:18",
+  "end_time": "00:01:23",
+  "text": "A comfortable target for most riders is between 80 and 90."
+ },
+ {
+  "start": 83.5,
+  "end": 85.8,
+  "start_time": "00:01:23",
+  "end_time": "00:01:25",
+  "text": "Braking is next."
+ },
+ {
+  "start": 85.8,
+  "end": 93.1,
+  "start_time": "00:01:25",
+  "end_time": "00:01:33",
+  "text": "The front brake provides most of your stopping power, because your weight shifts forward as you slow down."
+ },
+ {
+  "start": 93.1,
+  "end": 100.4,
+  "start_time": "00:01:33",
+  "end_time": "00:01:40",
+  "text": "Disc brakes use a metal rotor attached to the hub, and they work much better than rim brakes in wet weather."
+ },
+ {
+  "start": 100.4,
+  "end": 103.4,
+  "start_time": "00:01:40",
+  "end_time": "00:01:43",
+  "text": "Let us move on to maintenance."
+ },
+ {
+  "start": 103.4,
+  "end": 108.7,
+  "start_time": "00:01:43",
+  "end_time": "00:01:48",
+  "text": "Before every ride, do a quick check of tires, brakes and chain."
+ },
+ {
+  "start": 108.7,
+  "end": 118.3,
+  "start_time": "00:01:48",
+  "end_time": "00:01:58",
+  "text": "Road bike tires are usually inflated to around 80 or 90 psi, while mountain bike tires run much lower, often near 30."
+ },
+ {
+  "start": 118.3,
+  "end": 122.4,
+  "start_time": "00:01:58",
+  "end_time": "00:02:02",
+  "text": "Always read the range printed on the side of the tire."
+ },
+ {
+  "start": 122.4,
+  "end": 129.0,
+  "start_time": "00:02:02",
+  "end_time": "00:02:09",
+  "text": "Clean and oil the chain every couple of hundred kilometers, or sooner after riding in rain."
+ },
+ {
+  "start": 129.0,
+  "end": 133.1,
+  "start_time": "00:02:09",
+  "end_time": "00:02:13",
+  "text": "Wipe away the extra oil, or it will collect dirt."
+ },
+ {
+  "start": 133.2,
+  "end": 135.5,
+  "start_time": "00:02:13",
+  "end_time": "00:02:15",
+  "text": "Chain stretch as they wear."
+ },
+ {
+  "start": 135.5,
+  "end": 144.8,
+  "start_time": "00:02:15",
+  "end_time": "00:02:24",
+  "text": "You can measure this with a chain checker tool, and you should replace the chain when it reaches about 0.75% elongation."
+ },
+ {
+  "start": 144.8,
+  "end": 151.9,
+  "start_time": "00:02:24",
+  "end_time": "00:02:31",
+  "text": "If you wait too long, the worn chain damages the sprockets, which are far more expensive."
+ },
+ {
+  "start": 151.9,
+  "end": 156.7,
+  "start_time": "00:02:31",
+  "end_time": "00:02:36",
+  "text": "Brake pads should be replaced when the grooves are no longer visible."
+ },
+ {
+  "start": 156.7,
+  "end": 158.9,
+  "start_time": "00:02:36",
+  "end_time": "00:02:38",
+  "text": "Now a word on fit."
+ },
+ {
+  "start": 159.0,
+  "end": 163.5,
+  "start_time": "00:02:39",
+  "end_time": "00:02:43",
+  "text": "If your saddle is too low, your knees will hurt at the front."
+ },
+ {
+  "start": 163.5,
+  "end": 167.7,
+  "start_time": "00:02:43",
+  "end_time": "00:02:47",
+  "text": "If it is too high, your hips rock from side to side."
+ },
+ {
+  "start": 167.7,
+  "end": 176.5,
+  "start_time": "00:02:47",
+  "end_time": "00:02:56",
+  "text": "A simple starting point is to set the height so that your leg is almost straight when your heel rests on the pedal at the lowest position."
+ },
+ {
+  "start": 176.5,
+  "end": 184.7,
+  "start_time": "00:02:56",
+  "end_time": "00:03:04",
+  "text": "For safety, wear a helmet, use a white light at the front and a red light at the rear, and signal before you turn."
+ },
+ {
+  "start": 184.7,
+  "end": 193.1,
+  "start_time": "00:03:04",
+  "end_time": "00:03:13",
+  "text": "To fix a puncture, remove the wheel, use tire levers to lift one side of the tire, and pull out the inner tube."
+ },
+ {
+  "start": 193.1,
+  "end": 201.5,
+  "start_time": "00:03:13",
+  "end_time": "00:03:21",
+  "text": "Before fitting a new tube, run your fingers carefully inside the tire to find the thorn or glass that caused the hole."
+ },
+ {
+  "start": 201.5,
+  "end": 203.6,
+  "start_time": "00:03:21",
+  "end_time": "00:03:23",
+  "text": "That is all for today."
+ },
+ {
+  "start": 203.6,
+  "end": 210.3,
+  "start_time": "00:03:23",
+  "end_time": "00:03:30",
+  "text": "Next time we will discuss frame materials such as steel, aluminium and carbon fiber."
+ }
+]
