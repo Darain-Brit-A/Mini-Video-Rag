@@ -13,3 +13,6 @@ data/chunks/*
 !data/chunks/.gitkeep
 vectorstore/*
 !vectorstore/.gitkeep
+
+# Personal tool settings (may hold tokens)
+.claude/settings.local.json

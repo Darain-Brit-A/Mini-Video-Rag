@@ -1,0 +1,408 @@
+[
+ {
+  "start": 0.0,
+  "end": 2.5,
+  "start_time": "00:00:00",
+  "end_time": "00:00:02",
+  "text": "Good morning everyone."
+ },
+ {
+  "start": 2.5,
+  "end": 8.72,
+  "start_time": "00:00:02",
+  "end_time": "00:00:08",
+  "text": "Today's lecture is about how honeybee colonies organize themselves, and why scientists find"
+ },
+ {
+  "start": 8.72,
+  "end": 10.88,
+  "start_time": "00:00:08",
+  "end_time": "00:00:10",
+  "text": "them so interesting."
+ },
+ {
+  "start": 10.88,
+  "end": 17.84,
+  "start_time": "00:00:10",
+  "end_time": "00:00:17",
+  "text": "A healthy colony in mid-summer holds somewhere between 30,000 and 60,000 bees."
+ },
+ {
+  "start": 17.84,
+  "end": 21.32,
+  "start_time": "00:00:17",
+  "end_time": "00:00:21",
+  "text": "Almost all of them are female workers."
+ },
+ {
+  "start": 21.32,
+  "end": 24.12,
+  "start_time": "00:00:21",
+  "end_time": "00:00:24",
+  "text": "There is normally only one queen."
+ },
+ {
+  "start": 24.12,
+  "end": 29.32,
+  "start_time": "00:00:24",
+  "end_time": "00:00:29",
+  "text": "Her main job is laying eggs, and at the height of spring she can lay up to 2,000 eggs"
+ },
+ {
+  "start": 29.32,
+  "end": 31.36,
+  "start_time": "00:00:29",
+  "end_time": "00:00:31",
+  "text": "in a single day."
+ },
+ {
+  "start": 31.36,
+  "end": 34.38,
+  "start_time": "00:00:31",
+  "end_time": "00:00:34",
+  "text": "The males are called drones."
+ },
+ {
+  "start": 34.38,
+  "end": 38.24,
+  "start_time": "00:00:34",
+  "end_time": "00:00:38",
+  "text": "Drones do not collect food and they have no sting."
+ },
+ {
+  "start": 38.24,
+  "end": 42.72,
+  "start_time": "00:00:38",
+  "end_time": "00:00:42",
+  "text": "Their only purpose is to mate with a queen from another colony."
+ },
+ {
+  "start": 42.72,
+  "end": 47.92,
+  "start_time": "00:00:42",
+  "end_time": "00:00:47",
+  "text": "When autumn arrives and food becomes scarce, the workers push the drones out of the hive"
+ },
+ {
+  "start": 47.92,
+  "end": 50.08,
+  "start_time": "00:00:47",
+  "end_time": "00:00:50",
+  "text": "to save supplies."
+ },
+ {
+  "start": 50.08,
+  "end": 53.76,
+  "start_time": "00:00:50",
+  "end_time": "00:00:53",
+  "text": "A worker changes jobs as she gets older."
+ },
+ {
+  "start": 53.76,
+  "end": 57.34,
+  "start_time": "00:00:53",
+  "end_time": "00:00:57",
+  "text": "In her first days she cleans cells."
+ },
+ {
+  "start": 57.34,
+  "end": 63.46,
+  "start_time": "00:00:57",
+  "end_time": "00:01:03",
+  "text": "After that she nurses the larvae, then she builds comb, then she guards the entrance, and"
+ },
+ {
+  "start": 63.46,
+  "end": 68.42,
+  "start_time": "00:01:03",
+  "end_time": "00:01:08",
+  "text": "only in the last weeks of her life does she fly out to forage."
+ },
+ {
+  "start": 68.42,
+  "end": 72.42,
+  "start_time": "00:01:08",
+  "end_time": "00:01:12",
+  "text": "A summer worker usually lives about six weeks."
+ },
+ {
+  "start": 72.42,
+  "end": 77.94,
+  "start_time": "00:01:12",
+  "end_time": "00:01:17",
+  "text": "A worker born in autumn can survive four to six months, because she spends the winter"
+ },
+ {
+  "start": 77.94,
+  "end": 80.66,
+  "start_time": "00:01:17",
+  "end_time": "00:01:20",
+  "text": "resting inside the cluster."
+ },
+ {
+  "start": 80.66,
+  "end": 84.14,
+  "start_time": "00:01:20",
+  "end_time": "00:01:24",
+  "text": "Now let us talk about communication."
+ },
+ {
+  "start": 84.14,
+  "end": 91.34,
+  "start_time": "00:01:24",
+  "end_time": "00:01:31",
+  "text": "In the 1940s the Austrian scientist Karl von Frisk decoded what we call the waggle dance."
+ },
+ {
+  "start": 91.34,
+  "end": 96.7,
+  "start_time": "00:01:31",
+  "end_time": "00:01:36",
+  "text": "A returning forager runs in a straight line while shaking her body, then loops back and"
+ },
+ {
+  "start": 96.7,
+  "end": 98.66,
+  "start_time": "00:01:36",
+  "end_time": "00:01:38",
+  "text": "repeats it."
+ },
+ {
+  "start": 98.66,
+  "end": 103.3,
+  "start_time": "00:01:38",
+  "end_time": "00:01:43",
+  "text": "The angle of that straight run compared to vertical shows the direction of the flowers"
+ },
+ {
+  "start": 103.3,
+  "end": 105.7,
+  "start_time": "00:01:43",
+  "end_time": "00:01:45",
+  "text": "compared to the sun."
+ },
+ {
+  "start": 105.7,
+  "end": 110.14,
+  "start_time": "00:01:45",
+  "end_time": "00:01:50",
+  "text": "The length of time she spends waggling shows the distance."
+ },
+ {
+  "start": 110.14,
+  "end": 114.58,
+  "start_time": "00:01:50",
+  "end_time": "00:01:54",
+  "text": "Roughly one second of waggling means about one kilometer."
+ },
+ {
+  "start": 114.58,
+  "end": 120.58,
+  "start_time": "00:01:54",
+  "end_time": "00:02:00",
+  "text": "von Frisk received the Nobel Prize in 1973 for this work."
+ },
+ {
+  "start": 120.58,
+  "end": 124.14,
+  "start_time": "00:02:00",
+  "end_time": "00:02:04",
+  "text": "Bees also communicate with chemicals."
+ },
+ {
+  "start": 124.14,
+  "end": 130.02,
+  "start_time": "00:02:04",
+  "end_time": "00:02:10",
+  "text": "The queen releases a pheromone that tells the workers she is present and healthy."
+ },
+ {
+  "start": 130.02,
+  "end": 135.06,
+  "start_time": "00:02:10",
+  "end_time": "00:02:15",
+  "text": "When that scent fades, the workers begin raising a replacement."
+ },
+ {
+  "start": 135.06,
+  "end": 141.54,
+  "start_time": "00:02:15",
+  "end_time": "00:02:21",
+  "text": "To raise a new queen, the workers choose a young lava and feed it nothing but royal jelly."
+ },
+ {
+  "start": 141.54,
+  "end": 147.06,
+  "start_time": "00:02:21",
+  "end_time": "00:02:27",
+  "text": "The diet, not the genetics, is what turns it into a queen."
+ },
+ {
+  "start": 147.06,
+  "end": 150.46,
+  "start_time": "00:02:27",
+  "end_time": "00:02:30",
+  "text": "Temperature control is another remarkable ability."
+ },
+ {
+  "start": 150.46,
+  "end": 155.58,
+  "start_time": "00:02:30",
+  "end_time": "00:02:35",
+  "text": "The brood area is kept at about 35 degrees Celsius."
+ },
+ {
+  "start": 155.58,
+  "end": 162.06,
+  "start_time": "00:02:35",
+  "end_time": "00:02:42",
+  "text": "When it is too hot, bees spread droplets of water and fan their wings at the entrance."
+ },
+ {
+  "start": 162.06,
+  "end": 168.54,
+  "start_time": "00:02:42",
+  "end_time": "00:02:48",
+  "text": "When it is too cold, they cluster together and shiver their flight muscles to produce heat."
+ },
+ {
+  "start": 168.54,
+  "end": 171.02,
+  "start_time": "00:02:48",
+  "end_time": "00:02:51",
+  "text": "Honey is made from nectar."
+ },
+ {
+  "start": 171.02,
+  "end": 176.34,
+  "start_time": "00:02:51",
+  "end_time": "00:02:56",
+  "text": "Fresh nectar is mostly water, around 70-80%."
+ },
+ {
+  "start": 176.34,
+  "end": 182.14,
+  "start_time": "00:02:56",
+  "end_time": "00:03:02",
+  "text": "The bees add enzymes and fan the comb until the water drops below about 18%, and then"
+ },
+ {
+  "start": 182.14,
+  "end": 185.02,
+  "start_time": "00:03:02",
+  "end_time": "00:03:05",
+  "text": "they seal the cell with wax."
+ },
+ {
+  "start": 185.02,
+  "end": 191.78,
+  "start_time": "00:03:05",
+  "end_time": "00:03:11",
+  "text": "To produce a single kilogram of honey, the colony must visit roughly 4 million flowers."
+ },
+ {
+  "start": 191.78,
+  "end": 195.22,
+  "start_time": "00:03:11",
+  "end_time": "00:03:15",
+  "text": "Swarming is how a colony reproduces."
+ },
+ {
+  "start": 195.22,
+  "end": 200.86,
+  "start_time": "00:03:15",
+  "end_time": "00:03:20",
+  "text": "In late spring, the old queen leaves with about half of the workers, and they hang in a cluster"
+ },
+ {
+  "start": 200.86,
+  "end": 205.14,
+  "start_time": "00:03:20",
+  "end_time": "00:03:25",
+  "text": "on a branch while scouts search for a new home."
+ },
+ {
+  "start": 205.14,
+  "end": 209.66,
+  "start_time": "00:03:25",
+  "end_time": "00:03:29",
+  "text": "Professor Thomas Sealy showed that the scouts effectively vote."
+ },
+ {
+  "start": 209.66,
+  "end": 216.02,
+  "start_time": "00:03:29",
+  "end_time": "00:03:36",
+  "text": "Each scout dances for the site she prefers, and once enough scouts gather at one location,"
+ },
+ {
+  "start": 216.02,
+  "end": 218.3,
+  "start_time": "00:03:36",
+  "end_time": "00:03:38",
+  "text": "the whole swarm moves there."
+ },
+ {
+  "start": 218.3,
+  "end": 221.14,
+  "start_time": "00:03:38",
+  "end_time": "00:03:41",
+  "text": "Finally, the threats."
+ },
+ {
+  "start": 221.14,
+  "end": 227.26,
+  "start_time": "00:03:41",
+  "end_time": "00:03:47",
+  "text": "The most serious one worldwide is the varomite, a parasite that feeds on the bees and spreads"
+ },
+ {
+  "start": 227.26,
+  "end": 228.82,
+  "start_time": "00:03:47",
+  "end_time": "00:03:48",
+  "text": "viruses."
+ },
+ {
+  "start": 228.82,
+  "end": 235.38,
+  "start_time": "00:03:48",
+  "end_time": "00:03:55",
+  "text": "Pesticides, loss of wildflowers and poor nutrition make the problem worse."
+ },
+ {
+  "start": 235.38,
+  "end": 241.1,
+  "start_time": "00:03:55",
+  "end_time": "00:04:01",
+  "text": "If you want to help, plant flowers that bloom at different times of the year, avoid spraying"
+ },
+ {
+  "start": 241.1,
+  "end": 247.14,
+  "start_time": "00:04:01",
+  "end_time": "00:04:07",
+  "text": "insecticide on open blossoms, and buy honey from local beekeepers."
+ },
+ {
+  "start": 247.14,
+  "end": 251.82,
+  "start_time": "00:04:07",
+  "end_time": "00:04:11",
+  "text": "Next week we will look at solitary bees and how they differ from the social species we"
+ },
+ {
+  "start": 251.82,
+  "end": 253.86,
+  "start_time": "00:04:11",
+  "end_time": "00:04:13",
+  "text": "discussed today."
+ },
+ {
+  "start": 253.86,
+  "end": 255.14,
+  "start_time": "00:04:13",
+  "end_time": "00:04:15",
+  "text": "Thank you for listening."
+ }
+]

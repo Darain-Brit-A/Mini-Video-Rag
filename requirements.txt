@@ -2,6 +2,8 @@ streamlit>=1.39.0
 sentence-transformers>=3.0.0
 faiss-cpu>=1.8.0
 faster-whisper>=1.0.3
+# PyAV 19 removed an argument that faster-whisper 1.2.1 still passes.
+av>=11,<19
 ffmpeg-python>=0.2.0
 imageio-ffmpeg>=0.5.1
 numpy>=1.26.0
