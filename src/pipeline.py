@@ -21,7 +21,6 @@ VIDEO_SUFFIXES = (".mp4", ".mov", ".mkv", ".avi", ".webm")
 
 @dataclass
 class VideoIndex:
-    video_id: str
     name: str
     language: str
     video_path: Path
@@ -58,7 +57,7 @@ def index_video(
     if suffix not in VIDEO_SUFFIXES:
         raise ValueError(f"Unsupported file type: {suffix or 'none'}")
     video_id = video_id_for(data)
-    if (library / video_id / "meta.json").exists():
+    if any(m["id"] == video_id and m.get("whisper_model") == whisper_model for m in list_videos(library)):
         return video_id
 
     library.mkdir(parents=True, exist_ok=True)
@@ -88,6 +87,7 @@ def index_video(
             "name": Path(name).name,
             "video_file": video_path.name,
             "language": language,
+            "whisper_model": whisper_model,
             "created": datetime.now(timezone.utc).isoformat(),
             "embedding_model": embedder.model_name,
             "chunking": [MAX_WORDS, OVERLAP_SEGMENTS],
@@ -110,7 +110,7 @@ def open_video(video_id: str, embedder, reranker, library: Path = LIBRARY_DIR) -
     if meta.get("embedding_model") == embedder.model_name and meta.get("chunking") == [MAX_WORDS, OVERLAP_SEGMENTS]:
         vectors = np.load(folder / "vectors.npy")
     store = VectorStore(embedder, reranker, chunks, vectors)
-    return VideoIndex(video_id, meta["name"], meta["language"], folder / meta["video_file"], transcript, store)
+    return VideoIndex(meta["name"], meta["language"], folder / meta["video_file"], transcript, store)
 
 
 def delete_video(video_id: str, library: Path = LIBRARY_DIR) -> None:

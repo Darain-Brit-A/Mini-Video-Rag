@@ -1,4 +1,5 @@
-streamlit>=1.50.0
+# 1.52 added st.html(unsafe_allow_javascript=...), which click-to-seek uses.
+streamlit>=1.52.0
 sentence-transformers>=3.0.0
 faiss-cpu>=1.8.0
 faster-whisper>=1.0.3

@@ -51,3 +51,11 @@ def test_unsupported_suffix_is_rejected(tmp_path, embedder):
 
 def test_srt_timestamps():
     assert to_srt([{"start": 3661.5, "end": 3662.0, "text": "hi"}]) == "1\n01:01:01,500 --> 01:01:02,000\nhi\n"
+
+
+def test_choosing_another_whisper_model_transcribes_again(tmp_path, fake_media, embedder):
+    first = pipeline.index_video(b"data", "talk.mp4", embedder, "small", library=tmp_path)
+    assert pipeline.index_video(b"data", "talk.mp4", embedder, "medium", library=tmp_path) == first
+    pipeline.index_video(b"data", "talk.mp4", embedder, "medium", library=tmp_path)
+    assert len(fake_media) == 2
+    assert pipeline.list_videos(tmp_path)[0]["whisper_model"] == "medium"

@@ -105,6 +105,7 @@ def overview_answer(question: str, transcript: list[dict], use_llm: bool = True)
             reply = _ask_llm(question, _excerpts(sentences))
             if NOT_FOUND not in reply:
                 return Answer(reply, False, start=sentences[0]["start"], mode="llm")
+            note = "The language model could not summarise this, so this is how the video opens."
         except Exception as error:
             note = f"The language model call failed ({type(error).__name__}), so this is how the video opens."
     opening = " ".join(sentence["text"] for sentence in sentences[:4])

@@ -81,3 +81,10 @@ def test_llm_answer_plays_from_the_moment_it_cites(monkeypatch, reranker):
     monkeypatch.setenv("OPENAI_API_KEY", "test")
     monkeypatch.setattr(generation, "_ask_llm", lambda *_: "Many eggs [00:00:05].")
     assert generate_answer("eggs", evidence(5), reranker).start == 5
+
+
+def test_declined_summary_does_not_claim_there_is_no_llm(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "test")
+    monkeypatch.setattr(generation, "_ask_llm", lambda *_: "NOT_IN_VIDEO")
+    answer = generation.overview_answer("Summarise the video", SEGMENTS)
+    assert "needs a language model" not in answer.note and "opens" in answer.note

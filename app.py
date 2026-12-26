@@ -49,8 +49,10 @@ def load_video(video_id: str):
 
 
 def card(text: str, style: str = "") -> None:
-    # Transcript and model output are untrusted, so they are shown as plain escaped text.
-    st.markdown(f'<div class="card {style}">{html.escape(text)}</div>', unsafe_allow_html=True)
+    # Transcript and model output are untrusted. st.markdown is unsafe for them even when
+    # escaped: a blank line ends the HTML block and the rest is parsed as Markdown,
+    # including images that call other servers. st.html has no Markdown step.
+    st.html(f'<div class="card {style}">{html.escape(text)}</div>')
 
 
 def seek(seconds: float) -> None:
@@ -121,6 +123,9 @@ with st.sidebar:
                 whisper_model,
                 lambda stage, fraction: progress.progress(fraction, stage),
             )
+            # The same file may just have been transcribed again with another model.
+            load_video.clear()
+            state.history.pop(state.selected, None)
             video_changed()
         except Exception as error:
             st.error(f"Processing failed: {error}")
@@ -274,7 +279,7 @@ with ask:
         if len(history) > 1:
             with st.expander(f"Earlier questions ({len(history) - 1})"):
                 for past_question, past_answer, _ in history[1:]:
-                    st.markdown(f'<div class="meta">{html.escape(past_question)}</div>', unsafe_allow_html=True)
+                    st.html(f'<div class="meta">{html.escape(past_question)}</div>')
                     card(past_answer.text)
 
 # Last on the page, so the invisible element it adds cannot push anything down.

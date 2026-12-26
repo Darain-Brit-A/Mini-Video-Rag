@@ -93,7 +93,6 @@ class VectorStore:
         self.chunks = chunks
         if vectors is None:
             vectors = embedder.encode([chunk["text"] for chunk in chunks])
-        self.vectors = vectors
         self.index = faiss.IndexFlatIP(vectors.shape[1])
         self.index.add(vectors)
         self.bm25 = BM25([chunk["text"] for chunk in chunks])

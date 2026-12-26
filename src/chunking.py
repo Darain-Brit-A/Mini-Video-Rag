@@ -24,15 +24,14 @@ def build_chunks(
         end = covered + 1
         while end < len(segments) and sum(sizes[start : end + 1]) <= max_words:
             end += 1
-        chunks.append(_make_chunk(len(chunks) + 1, segments[start:end]))
+        chunks.append(_make_chunk(segments[start:end]))
         covered = end
         start = max(end - overlap_segments, 0)
     return chunks
 
 
-def _make_chunk(chunk_id: int, segments: list[dict]) -> dict:
+def _make_chunk(segments: list[dict]) -> dict:
     return {
-        "chunk_id": chunk_id,
         "start": segments[0]["start"],
         "end": segments[-1]["end"],
         "text": " ".join(str(segment["text"]) for segment in segments),
