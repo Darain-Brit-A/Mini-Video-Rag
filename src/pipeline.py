@@ -6,7 +6,7 @@ import shutil
 import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
@@ -88,7 +88,7 @@ def index_video(
             "name": Path(name).name,
             "video_file": video_path.name,
             "language": language,
-            "created": datetime.now(UTC).isoformat(),
+            "created": datetime.now(timezone.utc).isoformat(),
             "embedding_model": embedder.model_name,
             "chunking": [MAX_WORDS, OVERLAP_SEGMENTS],
         }

@@ -3,12 +3,19 @@
 import html
 import os
 import re
+from contextlib import nullcontext
 
 import streamlit as st
 from dotenv import load_dotenv
 
 from src.embeddings import EmbeddingModel, Reranker
-from src.generation import DEFAULT_THRESHOLD, generate_answer
+from src.generation import (
+    DEFAULT_THRESHOLD,
+    WEAK_MATCH,
+    generate_answer,
+    is_overview,
+    overview_answer,
+)
 from src.pipeline import VIDEO_SUFFIXES, delete_video, index_video, list_videos, open_video
 from src.utils import format_timestamp, to_srt
 
@@ -47,7 +54,25 @@ def card(text: str, style: str = "") -> None:
 
 
 def seek(seconds: float) -> None:
-    st.session_state.seek = int(seconds)
+    clicks = st.session_state.get("seek", (0, 0))[1]
+    st.session_state.seek = (int(seconds), clicks + 1)
+
+
+def move_player(seconds: int, click: int) -> None:
+    # st.video only seeks when start_time changes, so choosing the same moment twice
+    # did nothing. This drives the player directly; `click` makes each request unique.
+    st.html(
+        f"""<script>
+        (() => {{  // click {click}
+          const video = document.querySelector("video");
+          if (!video) return;
+          const go = () => {{ video.currentTime = {seconds}; video.play().catch(() => {{}}); }};
+          video.readyState ? go() : video.addEventListener("loadedmetadata", go, {{ once: true }});
+          video.scrollIntoView({{ block: "nearest" }});
+        }})();
+        </script>""",
+        unsafe_allow_javascript=True,
+    )
 
 
 def clock(seconds: float) -> str:
@@ -168,7 +193,7 @@ if not video.language.lower().startswith("en") and "multilingual" not in video.s
 watch, ask = st.columns([1.2, 1], gap="large")
 
 with watch:
-    st.video(str(video.video_path), start_time=state.get("seek", 0), autoplay="seek" in state)
+    st.video(str(video.video_path))
     if video.video_path.suffix in (".mkv", ".avi"):
         st.caption("Your browser may not play this format. Search and transcript still work.")
 
@@ -205,10 +230,14 @@ with ask:
     if submitted and question.strip():
         try:
             with st.spinner("Searching the video…"):
-                evidence = video.store.search(question.strip(), top_k)
-                answer = generate_answer(
-                    question.strip(), evidence, video.store.reranker, threshold, use_llm
-                )
+                if is_overview(question):
+                    evidence = []
+                    answer = overview_answer(question.strip(), video.transcript, use_llm)
+                else:
+                    evidence = video.store.search(question.strip(), top_k)
+                    answer = generate_answer(
+                        question.strip(), evidence, video.store.reranker, threshold, use_llm
+                    )
             history.insert(0, (question.strip(), answer, evidence))
         except Exception as error:
             st.error(f"Search failed: {error}")
@@ -221,12 +250,17 @@ with ask:
         card(answer.text, "answer refused" if answer.refused else "answer")
         if answer.note:
             st.warning(answer.note)
+        if answer.mode == "extractive" and not answer.refused and evidence and answer.confidence < WEAK_MATCH:
+            st.caption("⚠ Weak match. This may be on the same topic without answering your question.")
         if answer.start is not None:
             play_button(answer.start, "answer-play", f"Watch at {clock(answer.start)}")
         if answer.refused:
             st.caption("The closest passages are below, in case you want to check for yourself.")
 
-        with st.expander("Retrieved evidence", expanded=not answer.refused):
+        if evidence and evidence[0]["query"] != question:
+            st.caption(f"Matched to the transcript's spelling: {escape_markdown(evidence[0]['query'])}")
+
+        with st.expander("Retrieved evidence", expanded=not answer.refused) if evidence else nullcontext():
             for rank, item in enumerate(evidence, start=1):
                 st.markdown(
                     f'<div class="meta">#{rank} · {format_timestamp(item["start"])} – '
@@ -242,3 +276,7 @@ with ask:
                 for past_question, past_answer, _ in history[1:]:
                     st.markdown(f'<div class="meta">{html.escape(past_question)}</div>', unsafe_allow_html=True)
                     card(past_answer.text)
+
+# Last on the page, so the invisible element it adds cannot push anything down.
+if "seek" in state:
+    move_player(*state.seek)

@@ -1,5 +1,7 @@
 [tool.ruff]
 line-length = 120
+# The oldest Python the README promises.
+target-version = "py310"
 
 [tool.ruff.lint]
 # Pinned so a new Ruff release cannot change what CI enforces.
