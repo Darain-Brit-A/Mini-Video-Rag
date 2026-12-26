@@ -11,6 +11,18 @@ NOT_FOUND = "NOT_IN_VIDEO"
 # Reranker score below which the video is considered not to cover the question.
 # Picked on the dev split of eval/questions.json.
 DEFAULT_THRESHOLD = -7.0
+# Below this (the reranker's own even-odds point) an accepted passage is often only on
+# the same topic, so the app says so.
+WEAK_MATCH = 0.0
+# Transcript text sent for a summary: about 6,000 tokens, roughly half an hour of speech.
+MAX_SUMMARY_CHARS = 24_000
+OVERVIEW = re.compile(
+    r"(what('s| is| was) (this |the )?(video|lecture|talk|recording) about"
+    r"|what are the (main|key) (points|ideas|topics|takeaways)"
+    r"|(give me |can you |please )?(a )?(summary|summari[sz]e|overview|tl;?dr)"
+    r"( (of )?(this |the )?(video|lecture|talk|recording|it))?)[\s?.!]*",
+    re.IGNORECASE,
+)
 
 SYSTEM_PROMPT = (
     "You answer questions about one video using only the transcript excerpts provided. "
@@ -69,14 +81,50 @@ def generate_answer(
             reply = _ask_llm(question, evidence)
             if NOT_FOUND in reply:
                 return Answer(REFUSAL, refused=True, confidence=confidence, mode="llm")
-            return Answer(reply, False, confidence, evidence[0]["start"], "llm")
+            return Answer(reply, False, confidence, _cited_start(reply, evidence), "llm")
         except Exception as error:
             note = f"The language model call failed ({type(error).__name__}), so this is a direct quote."
 
     sentences = split_sentences(evidence[0]["segments"])
-    scores = reranker.score(question, [sentence["text"] for sentence in sentences])
+    scores = reranker.score(evidence[0].get("query", question), [sentence["text"] for sentence in sentences])
     best = max(range(len(sentences)), key=scores.__getitem__)
     return Answer(f"“{sentences[best]['text']}”", False, confidence, sentences[best]["start"], note=note)
+
+
+def is_overview(question: str) -> bool:
+    """True for questions about the whole video, which no single passage can match."""
+    return bool(OVERVIEW.fullmatch(question.strip()))
+
+
+def overview_answer(question: str, transcript: list[dict], use_llm: bool = True) -> Answer:
+    """Summarise with the LLM, or else show how the video opens and say that is all it is."""
+    sentences = split_sentences(transcript)
+    note = "Summarising needs a language model, so this is how the video opens."
+    if use_llm and os.getenv("OPENAI_API_KEY", "").strip():
+        try:
+            reply = _ask_llm(question, _excerpts(sentences))
+            if NOT_FOUND not in reply:
+                return Answer(reply, False, start=sentences[0]["start"], mode="llm")
+        except Exception as error:
+            note = f"The language model call failed ({type(error).__name__}), so this is how the video opens."
+    opening = " ".join(sentence["text"] for sentence in sentences[:4])
+    return Answer(f"“{opening}”", False, start=sentences[0]["start"], note=note)
+
+
+def _excerpts(sentences: list[dict], limit: int = MAX_SUMMARY_CHARS) -> list[dict]:
+    """The whole transcript, thinned evenly if it is too long to send in one request."""
+    size = sum(len(sentence["text"]) for sentence in sentences)
+    step = max(1, -(-size // limit))
+    return sentences[::step]
+
+
+def _cited_start(reply: str, evidence: list[dict]) -> float:
+    """Play from the first timestamp the reply cites, if it lies inside the evidence."""
+    for hours, minutes, seconds in re.findall(r"\[(\d\d):(\d\d):(\d\d)", reply):
+        cited = int(hours) * 3600 + int(minutes) * 60 + int(seconds)
+        if any(int(item["start"]) <= cited <= item["end"] for item in evidence):
+            return cited
+    return evidence[0]["start"]
 
 
 def _ask_llm(question: str, evidence: list[dict]) -> str:

@@ -68,5 +68,41 @@
       "What causes earthquakes?",
       "How does photosynthesis work?"
     ]
+  },
+  "holdout": {
+    "answerable": [
+      ["What is a sourdough starter made of?", "flour and water"],
+      ["What makes the dough rise?", "carbon dioxide"],
+      ["Why does the bread taste sour?", "acid"],
+      ["How do I begin a starter?", "equal (weights|waits)|whole ?meal"],
+      ["How often should I feed a starter kept in the refrigerator?", "once a week"],
+      ["What is the dark liquid on top of my starter?", "hooch|hooc|harmless"],
+      ["When should I throw my starter out?", "pink|mou?ld"],
+      ["How much salt goes in the recipe?", "10 ?g|ten grams"],
+      ["What is the hydration of this dough?", "70|seventy"],
+      ["Who popularised autolyse?", "cal ?v"],
+      ["What does salt do to the dough?", "gluten|slows"],
+      ["Do I need to knead it?", "fold"],
+      ["How long is bulk fermentation?", "(4|four) to (6|six)"],
+      ["How can I tell the dough is ready?", "half|bubbles|jiggle"],
+      ["Why put it in the fridge overnight?", "flavou?r|score"],
+      ["What temperature should the oven be?", "250|two hundred and fifty"],
+      ["Why bake with the lid on?", "steam"],
+      ["How long should the loaf cool?", "(2|two) hours"],
+      ["Why is my bread so dense?", "weak starter|fermentation time"],
+      ["What will next week's talk cover?", "\\brye\\b|\\bry bread"]
+    ],
+    "unanswerable": [
+      "What is the capital of Italy?",
+      "How do I change a car tyre?",
+      "Who wrote Romeo and Juliet?",
+      "How many calories are in a slice of bread?",
+      "How do I make a gluten free loaf?",
+      "How much does a cast iron pot cost?",
+      "How long does baked bread stay fresh?",
+      "Can I use instant yeast to make pizza?",
+      "What is the boiling point of nitrogen?",
+      "How do I knit a scarf?"
+    ]
   }
 }

@@ -5,7 +5,7 @@
 Mini Video RAG turns a recording with speech into a searchable, timestamped knowledge base. It runs on your own CPU. An LLM is optional.
 
 - **Answers with receipts**: every answer links to its timestamp, and one click plays the video from there.
-- **Refuses instead of guessing**: if no passage is relevant enough, it says so.
+- **Refuses off-topic questions**: if no passage is relevant enough, it says so. Questions close to the topic can still slip through (see Evaluation).
 - **Index once**: videos are stored in a local library, identified by content.
 - **Measured**: retrieval and refusal quality are scored on labeled questions.
 
@@ -49,9 +49,9 @@ flowchart TD
 |---|---|---|
 | Transcription | `src/transcription.py` | Whisper with voice activity detection gives text with start and end times. |
 | Chunking | `src/chunking.py` | Never splits a segment, so timestamps stay exact. Short chunks keep one topic each. |
-| Retrieval | `src/retrieval.py` | FAISS finds meaning, BM25 finds exact words and names, fusion merges their rankings. |
+| Retrieval | `src/retrieval.py` | FAISS finds meaning, BM25 finds exact words and names, fusion merges their rankings. British spellings and misheard names are respelled to match the transcript. |
 | Reranking | `src/embeddings.py` | A cross-encoder reads question and passage together. Its score also drives refusal. |
-| Answering | `src/generation.py` | Without a key, the most relevant sentence is quoted verbatim. |
+| Answering | `src/generation.py` | Without a key, the most relevant sentence is quoted verbatim. "What is this video about?" style questions skip search: the LLM summarises the transcript, or without one the opening is quoted and labelled as such. |
 | Storage | `src/pipeline.py` | One folder per video under `data/library/`, keyed by a content hash. |
 
 ## Evaluation
@@ -60,24 +60,26 @@ flowchart TD
 python eval/run_eval.py
 ```
 
-Two narrated lectures (about 4 minutes each, synthetic voice, transcribed with Whisper `small`) with 19 answerable and 10 unanswerable questions each. The refusal threshold was picked on **dev**; **test** was not used to pick it.
+Three narrated lectures (3 to 4 minutes each, synthetic voice, transcribed with Whisper `small`) with labeled answerable and unanswerable questions: 19 + 10 on **dev** and **test**, 20 + 10 on **holdout**. The refusal threshold was picked on dev. The holdout lecture was added after the threshold and chunk size were fixed, and neither was changed in response to it.
 
-| Metric | Dev | Test | Previous version (dev / test) |
+| Metric | Dev | Test | Holdout |
 |---|---|---|---|
-| Recall@1 | 89% | 95% | 84% / 74% |
-| Recall@3 | 89% | 100% | 89% / 100% |
-| Mean reciprocal rank | 90% | 97% | 88% / 87% |
-| Answerable questions answered | 100% | 100% | 95% / 63% |
-| Quoted text contains the answer | 68% | 89% | 79% / 58% |
-| Unanswerable questions refused | 90% | 80% | 50% / 60% |
+| Recall@1 | 89% | 95% | 95% |
+| Recall@3 | 89% | 100% | 95% |
+| Mean reciprocal rank | 90% | 97% | 95% |
+| Answerable questions answered | 100% | 100% | 100% |
+| Quoted text contains the answer | 68% | 89% | 90% |
+| Unanswerable questions refused | 90% | 80% | **60%** |
 
-The previous version quoted a whole chunk of up to 150 words; this one quotes a single sentence.
+Refusal is the weak part. Off-topic questions are reliably refused, but "How long does baked bread stay fresh?" asked of a baking video is not: the reranker measures whether a passage is on the topic, not whether it answers. On holdout, 4 of 10 unanswerable questions were accepted. Accepted answers scoring below 0 are labeled **Weak match** in the app; across the three lectures that flags 5 of the 7 wrongly accepted questions, and also 11 of 58 good ones.
 
-Read these as indicative, not as a benchmark: the set is small (one question moves a score by 5 to 10 points), the speech is clean synthetic audio, and the chunk size was compared with the test lecture visible. Real recordings with noise or accents will do worse.
+Read all of this as indicative, not as a benchmark: the sets are small (one question moves a score by 5 to 10 points), the lectures and questions were written for this project, the speech is clean synthetic audio, and the chunk size was compared with the test lecture visible. Real recordings with noise or accents have not been measured.
 
 ### Known limits
 
-- A question that is close to the topic but not covered ("What is the world speed record on a bicycle?") can still pass the threshold. Without an LLM you then get a related but non-answering quote. With an LLM, the prompt tells it to refuse.
+- Near-topic questions the video does not answer are often accepted (above). With an LLM, the prompt tells it to refuse; this has not been measured against a real model.
+- Short or indirect wording can be refused although the video covers it, such as "How often should I lubricate?" for a video that says "oil the chain".
+- Misheard words are only respelled when they are capitalised names or known British spellings.
 - The quoted sentence is sometimes next to the answer rather than containing it. The evidence list shows the whole passage.
 - Only speech is searched. Slides and on-screen text are not read.
 - Browsers may not play `.mkv` or `.avi`; search and transcript still work.
@@ -129,6 +131,7 @@ Tests use small fake models, so they run in seconds and download nothing.
 | What is reciprocal rank fusion? | Each ranking gives a passage `1/(60 + rank)`; the sums are sorted, so the two score scales never need comparing. |
 | Why add a cross-encoder? | An embedding compresses question and passage separately. A cross-encoder reads them together, which is more accurate but too slow for every passage, so it only reorders the top candidates. |
 | Why normalise vectors for `IndexFlatIP`? | The inner product of unit vectors is their cosine similarity. |
+| Why can it still answer a question the video does not cover? | The reranker was trained to rank relevant passages, not to decide whether they contain the answer. No single threshold separates the two. |
 | How is hallucination limited? | A relevance threshold, verbatim quoting by default, and a strict prompt when an LLM is used. It reduces the risk and does not remove it. |
 
 ## License

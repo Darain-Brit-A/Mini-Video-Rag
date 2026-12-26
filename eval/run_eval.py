@@ -48,11 +48,11 @@ def evaluate(split: str, embedder, reranker) -> dict:
 
 def main() -> None:
     embedder, reranker = EmbeddingModel(), Reranker()
-    dev, test = (evaluate(split, embedder, reranker) for split in ("dev", "test"))
+    dev, test, holdout = (evaluate(split, embedder, reranker) for split in ("dev", "test", "holdout"))
     print(f"Refusal threshold: {DEFAULT_THRESHOLD}\n")
-    print("| Metric | Dev | Test |\n|---|---|---|")
+    print("| Metric | Dev | Test | Holdout |\n|---|---|---|---|")
     for name in dev:
-        print(f"| {name} | {dev[name]:.0%} | {test[name]:.0%} |")
+        print(f"| {name} | {dev[name]:.0%} | {test[name]:.0%} | {holdout[name]:.0%} |")
 
 
 if __name__ == "__main__":

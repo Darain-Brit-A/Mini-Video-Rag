@@ -2,7 +2,7 @@ import pytest
 
 from conftest import segment
 from src import generation
-from src.generation import REFUSAL, generate_answer, split_sentences
+from src.generation import REFUSAL, generate_answer, is_overview, overview_answer, split_sentences
 
 SEGMENTS = [segment(0, "Bees are insects."), segment(5, "The queen lays"), segment(10, "many eggs.")]
 
@@ -57,3 +57,27 @@ def test_llm_failure_falls_back_to_a_quote_and_says_so(monkeypatch, reranker):
     monkeypatch.setattr(generation, "_ask_llm", boom)
     answer = generate_answer("eggs", evidence(5), reranker)
     assert not answer.refused and "ConnectionError" in answer.note
+
+
+@pytest.mark.parametrize(
+    "question", ["What is this video about?", "Summarize the lecture", "give me a summary", "What are the main points?"]
+)
+def test_whole_video_questions_are_recognised(question):
+    assert is_overview(question)
+
+
+@pytest.mark.parametrize("question", ["What is the video codec?", "Summarize what was said about drones"])
+def test_specific_questions_are_not_overviews(question):
+    assert not is_overview(question)
+
+
+def test_overview_without_an_llm_quotes_the_opening_and_says_so():
+    answer = overview_answer("summary", SEGMENTS)
+    assert answer.text == "“Bees are insects. The queen lays many eggs.”"
+    assert answer.start == 0.0 and "opens" in answer.note
+
+
+def test_llm_answer_plays_from_the_moment_it_cites(monkeypatch, reranker):
+    monkeypatch.setenv("OPENAI_API_KEY", "test")
+    monkeypatch.setattr(generation, "_ask_llm", lambda *_: "Many eggs [00:00:05].")
+    assert generate_answer("eggs", evidence(5), reranker).start == 5

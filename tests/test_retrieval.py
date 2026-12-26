@@ -2,7 +2,7 @@ import pytest
 
 from conftest import segment
 from src.chunking import build_chunks
-from src.retrieval import BM25, VectorStore, tokenize
+from src.retrieval import BM25, VectorStore, match_spelling, tokenize
 
 TEXTS = ["The queen lays eggs in spring.", "Drones leave the hive in autumn.", "Honey is made from nectar."]
 
@@ -37,3 +37,14 @@ def test_top_k_larger_than_index_is_fine(store):
 def test_empty_index_is_rejected(embedder, reranker):
     with pytest.raises(ValueError):
         VectorStore(embedder, reranker, [])
+
+
+def test_names_and_british_spellings_are_matched_to_the_transcript():
+    vocabulary = {"thomas", "sealy", "tires", "ride", "most", "colonized"}
+    assert match_spelling("Who is Thomas Seeley?", vocabulary) == "Who is Thomas sealy?"
+    assert match_spelling("Which tyres were colonised?", vocabulary) == "Which tires were colonized?"
+
+
+@pytest.mark.parametrize("question", ["How do I cook rice?", "What does it cost?", "Capital of France?"])
+def test_ordinary_words_are_left_alone(question):
+    assert match_spelling(question, {"ride", "most"}) == question
